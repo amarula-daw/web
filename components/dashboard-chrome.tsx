@@ -1,8 +1,10 @@
 "use client"
 
 import { useEffect, useState, type ReactNode } from "react"
-import { PanelLeft, AudioLines, LogOut } from "lucide-react"
+import { PanelLeft, LogOut } from "lucide-react"
 import Link from "next/link"
+import { AppBrand } from "@/components/app-brand"
+import { MarketingNavbar } from "@/components/marketing/marketing-navbar"
 import { DashboardNavigation } from "@/components/dashboard-navigation"
 import type { DashboardSection } from "@/lib/dashboard"
 import { SignOutButton, useUser } from "@clerk/nextjs"
@@ -51,15 +53,7 @@ export function DashboardChrome({
         onClick={() => changeExpanded(false)}
       />
       <aside className="dashboard-sidebar" id="workspace-sidebar">
-        <Link
-          className="dashboard-rail-brand"
-          href="/dashboard"
-          title="Amarula overview"
-          aria-label="Amarula overview"
-        >
-          <AudioLines aria-hidden="true" />
-          <span>Amarula</span>
-        </Link>
+        <AppBrand dashboard className="dashboard-rail-brand" />
         {
           <button
             className="dashboard-rail-collapse"
@@ -105,20 +99,16 @@ export function DashboardChrome({
         </div>
       </aside>
       <div className="dashboard-main">
-        <div className="dashboard-topbar">
-          <button
-            type="button"
-            onClick={() => changeExpanded(!expanded)}
-            aria-label={expanded ? "Collapse sidebar" : "Expand sidebar"}
-            aria-expanded={expanded}
-            aria-controls="workspace-sidebar"
-          >
-            <PanelLeft aria-hidden="true" />
-          </button>
-          <span>{title}</span>
-          <span className="dashboard-alpha-badge">Closed Alpha</span>
-        </div>
-        <div className="dashboard-scroll" key={title}>
+        <MarketingNavbar
+          signedIn
+          pathname="/dashboard"
+          dashboard={{
+            title,
+            expanded,
+            onToggle: () => changeExpanded(!expanded),
+          }}
+        />
+        <div id="main" tabIndex={-1} className="dashboard-scroll" key={title}>
           {children}
         </div>
       </div>

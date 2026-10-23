@@ -1,0 +1,56 @@
+html { font-size: 14px; }
+body { margin: 0; overflow: hidden; }
+.demo-window { display:flex; flex-direction:column; height:100dvh; padding:6px; background:var(--muted); color:var(--foreground); gap:6px; }
+.demo-toolbar { height:44px; flex-shrink:0; overflow:hidden; }
+.demo-toolbar > div > div:first-child { width:auto !important; padding-left:6px !important; }
+.demo-workspace { display:flex; gap:6px; flex:1; min-height:0; }
+.demo-browser { width:240px; flex-shrink:0; display:flex; min-width:0; min-height:0; overflow:hidden; border-radius:10px; }
+.demo-editor { flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+.demo-editor > section { flex:1; min-height:0; border-radius:10px; overflow:hidden; }
+.demo-dock { flex:0 0 320px; min-height:320px; display:flex; }
+.demo-dock > section { flex:1; border-radius:10px; overflow:hidden; }
+.demo-awma { width:310px; flex-shrink:0; display:flex; min-height:0; }
+.demo-awma > aside, .demo-browser > section { width:100% !important; min-width:0; flex:1; }
+.demo-status { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:3px 8px; font-size:9px; color:var(--muted-foreground); }
+.demo-status nav { display:flex; gap:12px; }
+.demo-status button[aria-pressed=true] { color:var(--foreground); }
+.demo-mix .demo-awma, .demo-midi .demo-awma, .demo-steps .demo-awma, .demo-awma .demo-browser { display:none; }
+.demo-window.demo-awma { width:auto; }
+.demo-awma .demo-editor { flex:1; }
+.demo-window.demo-awma > .demo-workspace > .demo-awma { width:45%; }
+@media (max-width:850px) { .demo-browser { display:none; } .demo-awma { width:280px; } .demo-toolbar { height:40px; } }
+@media (max-width:580px) { html { font-size:12px; } .demo-workspace > .demo-awma { display:none; } .demo-window.demo-awma .demo-editor { display:none; } .demo-window.demo-awma > .demo-workspace > .demo-awma { display:flex; width:100%; } .demo-status > span { display:none; } .demo-status nav { width:100%; justify-content:space-around; } }
+
+.demo-detail { padding:0; }
+.demo-detail .demo-toolbar, .demo-detail .demo-status, .demo-detail .demo-browser { display:none; }
+.demo-detail.demo-awma .demo-editor { display:none; }
+.demo-detail.demo-awma > .demo-workspace > .demo-awma { width:100%; display:flex; }
+.demo-detail .demo-workspace { gap:0; }
+.demo-awma section { min-width:0; }
+
+.demo-editor > section, .demo-dock > section { width:100%; }
+.demo-browser > section, .demo-workspace > .demo-awma > aside { flex-basis:0; }
+
+.demo-browser > section { flex:1 1 0%; min-width:0; width:100%; }
+/* Keep the app's own hint display readable below its controls on narrow screens. */
+@media (max-width:850px) {
+  .demo-toolbar { height:76px; }
+  .demo-toolbar > div { position:relative; padding-bottom:32px; }
+  .demo-toolbar > div > div:last-child { position:absolute; inset:auto 0 0; width:100%; height:28px; border-radius:6px; }
+}
+
+.demo-workspace { position:relative; }
+.demo-collaborators { position:absolute; inset:0; z-index:30; pointer-events:none; display:none; overflow:hidden; }
+:root[data-performance="true"] .demo-collaborators { display:block; }
+.demo-cursor { position:absolute; display:flex; align-items:flex-start; --cursor-color:#4b977c; color:var(--cursor-color); transition:transform 1.8s cubic-bezier(.77,0,.175,1); }
+.demo-cursor span { margin-top:19px; margin-left:-5px; padding:3px 6px; border-radius:0 5px 5px 5px; background:var(--cursor-color); color:white; font-size:10px; line-height:1.3; }
+.demo-cursor-0 { left:34%; top:22%; transform:translate(0,0); }
+.demo-cursor-1 { left:55%; top:76%; --cursor-color:#9272b4; transform:translate(0,0); }
+:root[data-performance-step="1"] .demo-cursor-0 { transform:translate(130px,52px); }
+:root[data-performance-step="1"] .demo-cursor-1 { transform:translate(45px,-48px); }
+:root[data-performance-step="2"] .demo-cursor-0 { transform:translate(70px,0); }
+:root[data-performance-step="2"] .demo-cursor-1 { transform:translate(-28px,-20px); }
+:root[data-performance-step="3"] .demo-cursor-0 { transform:translate(10px,52px); }
+:root[data-performance-step="3"] .demo-cursor-1 { transform:translate(45px,10px); }
+@media (max-width:580px) { .demo-cursor-0 { left:20%; } .demo-cursor-1 { left:48%; } }
+@media (prefers-reduced-motion:reduce) { .demo-collaborators { display:none !important; } .demo-cursor { transition:none; } }

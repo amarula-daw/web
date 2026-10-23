@@ -3,14 +3,18 @@ import { NextResponse } from "next/server"
 
 /*
  * Until early access opens, signed-out visitors see only the landing page and
- * what it links to: the waitlist, signing in (and invitation sign-ups), and
- * the legal pages. Accounts exist only for testers accepted from the
+ * what it links to: releases, pricing, docs, the waitlist, signing in (and
+ * invitation sign-ups), and legal pages. Accounts exist only for testers accepted from the
  * waitlist, so signing in unlocks the rest. API routes check their own auth
  * (the desktop app's OAuth tokens, and its marketplace).
  */
 const isPublic = createRouteMatcher([
   "/",
   "/landing",
+  "/changelog",
+  "/pricing",
+  "/docs(.*)",
+  "/demo-audio/(.*)",
   "/waitlist(.*)",
   "/sign-in(.*)",
   "/sign-up(.*)",
@@ -18,8 +22,13 @@ const isPublic = createRouteMatcher([
   "/privacy",
   "/api/(.*)",
 ])
+const isDownload = createRouteMatcher(["/download"])
 
 export default clerkMiddleware(async (auth, request) => {
+  if (isDownload(request)) {
+    await auth.protect()
+    return
+  }
   if (isPublic(request)) return
   const { userId } = await auth()
   if (!userId) return NextResponse.redirect(new URL("/", request.url))

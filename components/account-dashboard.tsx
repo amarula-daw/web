@@ -131,6 +131,11 @@ export async function AccountDashboard({
               </div>
               <SubscriptionOptions planIds={planIds} {...pricing} />
               <div className="dashboard-overview-links">
+                <Link href="/download">
+                  <h2>Download Amarula</h2>
+                  <p>Get the latest release or nightly.</p>
+                  <span>View downloads</span>
+                </Link>
                 <Link href="/dashboard?section=library">
                   <h2>Your library</h2>
                   <p>Find your plugins, kits, and presets.</p>

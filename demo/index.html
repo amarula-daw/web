@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script>
+      const requestedTheme = new URLSearchParams(location.search).get("theme");
+      const theme = ["light", "dark"].includes(requestedTheme)
+        ? requestedTheme
+        : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.classList.add(theme);
+      document.documentElement.style.colorScheme = theme;
+    </script>
+    <title>Amarula interface preview</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./main.jsx"></script>
+  </body>
+</html>

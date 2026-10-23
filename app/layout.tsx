@@ -1,13 +1,12 @@
 import { ClerkProvider } from "@clerk/nextjs"
 import type { Metadata } from "next"
-import { Geist_Mono, Inter } from "next/font/google"
+import { IBM_Plex_Mono } from "next/font/google"
 
 import "./globals.css"
+import { NavigationMotion } from "@/components/navigation-motion"
 import { SiteNavbar } from "@/components/site-navbar"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
-
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
 
 export const metadata: Metadata = {
   title: "Amarula",
@@ -21,7 +20,8 @@ export const metadata: Metadata = {
   },
 }
 
-const fontMono = Geist_Mono({
+const fontMono = IBM_Plex_Mono({
+  weight: ["400", "500", "600"],
   subsets: ["latin"],
   variable: "--font-mono",
 })
@@ -36,12 +36,7 @@ export default function RootLayout({
       lang="en"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={cn(
-        "antialiased",
-        fontMono.variable,
-        "font-sans",
-        inter.variable
-      )}
+      className={cn("antialiased", fontMono.variable, "font-mono")}
     >
       <body>
         <ThemeProvider>
@@ -54,7 +49,7 @@ export default function RootLayout({
             appearance={{
               variables: {
                 borderRadius: "0.625rem",
-                fontFamily: "var(--font-inter), sans-serif",
+                fontFamily: "var(--font-mono), monospace",
               },
               elements: {
                 modalBackdrop: {
@@ -71,8 +66,10 @@ export default function RootLayout({
               },
             }}
           >
-            <SiteNavbar />
-            {children}
+            <NavigationMotion>
+              <SiteNavbar />
+              {children}
+            </NavigationMotion>
           </ClerkProvider>
         </ThemeProvider>
       </body>

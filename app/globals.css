@@ -5,8 +5,8 @@
 @custom-variant dark (&:is([data-theme="dark"] *));
 
 @theme inline {
-  --font-heading: var(--font-sans);
-  --font-sans: var(--font-inter);
+  --font-heading: var(--font-display);
+  --font-sans: var(--font-body);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -136,6 +136,7 @@
   color-scheme: light dark;
   --site-background: #fafafa;
   --site-hero-background: #f3f3f3;
+  --site-section-background: #efefef;
   --site-foreground: #171717;
   --site-muted: #525252;
   --site-card: #ffffff;
@@ -156,6 +157,7 @@
   :root:not([data-theme="light"]) {
     --site-background: #101010;
     --site-hero-background: #090909;
+    --site-section-background: #191919;
     --site-foreground: #fafafa;
     --site-muted: #b5b5b5;
     --site-card: #171717;
@@ -168,6 +170,7 @@
 :root[data-theme="dark"] {
   --site-background: #101010;
   --site-hero-background: #090909;
+  --site-section-background: #191919;
   --site-foreground: #fafafa;
   --site-muted: #b5b5b5;
   --site-card: #171717;
@@ -192,73 +195,6 @@ body {
   color: var(--site-foreground);
   overscroll-behavior: none;
   overflow-x: clip;
-}
-.chrome-hero {
-  position: relative;
-  z-index: 2;
-  isolation: isolate;
-  min-height: 100svh;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-  background: var(--site-hero-background);
-  color: var(--site-foreground);
-  padding: 100px clamp(24px, 6vw, 88px);
-}
-.chrome-background,
-.chrome-shade {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.chrome-background {
-  z-index: -2;
-  filter: grayscale(1);
-}
-.liquid-chrome,
-.liquid-chrome__canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.chrome-shade {
-  z-index: -1;
-  background: linear-gradient(
-    90deg,
-    var(--site-shade-strong),
-    var(--site-shade-soft)
-  );
-}
-.hero-content {
-  text-align: left;
-  width: 100%;
-  max-width: 1200px;
-  margin-inline: auto;
-}
-.hero-title {
-  font-size: clamp(64px, 12vw, 156px);
-  line-height: 1;
-  font-weight: 500;
-  letter-spacing: -0.075em;
-}
-.hero-description {
-  margin: 28px 0 0;
-  max-width: 440px;
-  color: var(--site-muted);
-  font-size: clamp(15px, 1.5vw, 18px);
-  line-height: 1.7;
-  text-wrap: pretty;
-}
-.landing-navbar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 24px;
-  padding: 24px clamp(24px, 6vw, 88px);
 }
 .theme-toggle {
   display: grid;
@@ -320,11 +256,21 @@ body {
     filter: blur(0px);
   }
 }
-.title-segment {
-  overflow: hidden;
-  vertical-align: bottom;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
+/* Marketing pages use a short fade for theme changes, without the reveal blur. */
+html[data-theme-transition="fade"]::view-transition-group(root) {
+  animation-duration: 160ms;
+}
+html[data-theme-transition="fade"]::view-transition-new(root) {
+  animation: theme-fade 160ms ease-out both;
+  filter: none;
+}
+@keyframes theme-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 .waitlist-button {
   display: inline-flex;
@@ -339,59 +285,7 @@ body {
   font-weight: 500;
   transition: background-color 150ms ease;
 }
-.scroll-hint {
-  position: absolute;
-  bottom: 30px;
-  left: clamp(24px, 6vw, 88px);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: var(--site-muted);
-  font-size: 12px;
-}
-.sticky-footer {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  padding: clamp(24px, 4vw, 56px);
-  min-height: 360px;
-  display: flex;
-  justify-content: flex-end;
-  align-items: flex-end;
-  background: var(--site-background);
-  color: var(--site-foreground);
-}
-.footer-details {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 28px;
-  text-align: right;
-}
-.footer-status {
-  font-size: 13px;
-  line-height: 1.8;
-  color: var(--site-muted);
-}
-.footer-details nav {
-  display: flex;
-  justify-content: flex-end;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-  font-size: 14px;
-}
-.footer-bottom {
-  display: flex;
-  justify-content: flex-end;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-  font-size: 12px;
-  color: var(--site-muted);
-}
-:is(.chrome-hero, .sticky-footer, .account-shell)
-  :is(a, button, select):focus-visible {
+.account-shell :is(a, button, select):focus-visible {
   outline: 2px solid var(--site-foreground);
   outline-offset: 6px;
 }
@@ -437,7 +331,6 @@ body {
   .waitlist-button:hover {
     background: var(--site-button-hover);
   }
-  .sticky-footer a:hover,
   .account-nav a:hover {
     color: var(--site-foreground);
     text-decoration: underline;
@@ -445,29 +338,8 @@ body {
   }
 }
 @media (max-width: 540px) {
-  .landing-navbar {
-    gap: 12px;
-  }
   .waitlist-button {
     padding-inline: 16px;
-  }
-  .sticky-footer {
-    min-height: 340px;
-  }
-  .footer-details {
-    gap: 20px;
-  }
-  .footer-details nav,
-  .footer-bottom {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 8px;
-  }
-  .footer-status {
-    font-size: 12px;
-  }
-  .hero-description {
-    max-width: 300px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -484,14 +356,6 @@ body {
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none;
-  }
-  .hero-title,
-  .hero-title span,
-  .hero-description,
-  .hero-description span {
-    opacity: 1 !important;
-    transform: none !important;
-    filter: none !important;
   }
 }
 
@@ -2328,4 +2192,56 @@ body {
 }
 .legal-page .powered-by-tracktion {
   text-decoration: none;
+}
+
+/* Leave anchored content visible below the persistent marketing navigation. */
+html:has([data-marketing-header]) {
+  --marketing-header-offset: 68px;
+  scroll-padding-top: var(--marketing-header-offset);
+}
+@media (max-width: 800px) {
+  html:has([data-marketing-header]) {
+    --marketing-header-offset: 92px;
+  }
+}
+
+/* The website's expressive display face sits alongside precise instrument type. */
+:is([data-landing-page], main[class*="releases-module"]) :is(h1, h2),
+[data-marketing-header] > a:first-of-type {
+  font-family: var(--font-display), sans-serif;
+}
+.liquid-chrome { position:relative; overflow:hidden; }
+.liquid-chrome__canvas { display:block; width:100%; height:100%; }
+
+.floating-brand {
+  gap: 5px;
+  font-family: var(--font-display), sans-serif;
+  font-size: 14px;
+}
+
+/* One rounded page edge for every shared footer. Its background extends behind
+   the corner cutouts even when the footer reaches its normal flow position. */
+:root { --site-page-radius: 28px; }
+main:has(+ [data-site-footer]) {
+  position: relative;
+  z-index: 1;
+  border-radius: 0 0 var(--site-page-radius) var(--site-page-radius);
+  overflow: clip;
+  background: var(--site-background);
+}
+
+/* One mono voice across the website; app previews retain their native UI type. */
+:root { --font-body: var(--font-mono); --font-display: var(--font-mono); }
+.app-mark { display: block; flex-shrink: 0; object-fit: contain; }
+:root[data-theme="dark"] .app-mark { filter: invert(1); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .app-mark { filter: invert(1); }
+}
+
+/* Navigation is integrated into the dashboard pane instead of floating above it. */
+.dashboard-rail-brand > .app-mark { justify-self: center; margin-inline: auto; }
+.dashboard-frame[data-expanded="true"] .dashboard-rail-brand > .app-mark { margin-inline: 6px; }
+@media (max-width: 620px) {
+  .dashboard-sidebar, .dashboard-frame[data-expanded="true"] .dashboard-sidebar { padding-top: 17px; }
+  .dashboard-sidebar .dashboard-rail-collapse { top: 21px; }
 }

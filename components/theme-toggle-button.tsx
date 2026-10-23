@@ -6,7 +6,7 @@ import { useId, useRef } from "react"
 import { flushSync } from "react-dom"
 import { useTheme } from "next-themes"
 
-export function ThemeToggleButton() {
+export function ThemeToggleButton({ subtle = false }: { subtle?: boolean }) {
   const { setTheme } = useTheme()
   const clipId = useId()
   const transitioning = useRef(false)
@@ -26,6 +26,7 @@ export function ThemeToggleButton() {
     }
 
     transitioning.current = true
+    if (subtle) document.documentElement.dataset.themeTransition = "fade"
     try {
       const transition = document.startViewTransition(() => {
         flushSync(switchTheme)
@@ -35,6 +36,7 @@ export function ThemeToggleButton() {
       // A hidden tab or interrupted snapshot can cancel the transition.
       switchTheme()
     } finally {
+      if (subtle) delete document.documentElement.dataset.themeTransition
       transitioning.current = false
     }
   }

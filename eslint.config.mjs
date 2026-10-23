@@ -13,6 +13,7 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     "convex/_generated/**",
+    "public/demo/**", // Generated snapshot of the app UI; lint demo/ source instead.
     ".vercel/**",
   ]),
 ]);

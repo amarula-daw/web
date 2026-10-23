@@ -2,7 +2,7 @@ import Link from "next/link"
 
 export function MarketplaceShell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="marketplace-shell">
+    <main id="main" className="marketplace-shell">
       <div className="marketplace-preview" role="note">
         Marketplace preview. Paid plugins are sold by their makers; free kits
         install from the Marketplace in Amarula.

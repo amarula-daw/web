@@ -1,0 +1,1 @@
+async function e(){throw Error(`Syntax highlighting is omitted in the website preview.`)}export{e as highlightCode};
