@@ -13,6 +13,8 @@ import type * as analyticsRollup from "../analyticsRollup.js";
 import type * as awma from "../awma.js";
 import type * as battleRules from "../battleRules.js";
 import type * as battles from "../battles.js";
+import type * as cloud from "../cloud.js";
+import type * as cloudRules from "../cloudRules.js";
 import type * as crons from "../crons.js";
 import type * as entitlements from "../entitlements.js";
 import type * as licenses from "../licenses.js";
@@ -31,6 +33,8 @@ declare const fullApi: ApiFromModules<{
   awma: typeof awma;
   battleRules: typeof battleRules;
   battles: typeof battles;
+  cloud: typeof cloud;
+  cloudRules: typeof cloudRules;
   crons: typeof crons;
   entitlements: typeof entitlements;
   licenses: typeof licenses;

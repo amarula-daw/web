@@ -292,6 +292,54 @@ export default defineSchema({
     "submissionId",
   ]),
 
+  /**
+   * Cloud projects (Awma + Cloud): each user's projects and their version
+   * history, so they open on any of their computers. Rules in cloudRules.ts.
+   */
+  cloudProjects: defineTable({
+    userId: v.string(),
+    /** The project file's name, without .amarula, as of its latest version. */
+    name: v.string(),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+    /** The newest version's number; 0 before the first. */
+    latestVersion: v.number(),
+    /** The newest version's size, counting every file once. */
+    bytes: v.number(),
+    /** The computer that saved the newest version. */
+    deviceName: v.union(v.string(), v.null()),
+  }).index("by_userId_and_updatedAt", ["userId", "updatedAt"]),
+
+  /** One saved state of a cloud project: its files, by content. */
+  cloudVersions: defineTable({
+    projectId: v.id("cloudProjects"),
+    userId: v.string(),
+    number: v.number(),
+    createdAt: v.number(),
+    deviceName: v.string(),
+    bytes: v.number(),
+    /** Paths relative to the project's folder, with forward slashes. */
+    files: v.array(
+      v.object({ path: v.string(), sha256: v.string(), byteLength: v.number() })
+    ),
+  }).index("by_projectId_and_number", ["projectId", "number"]),
+
+  /** A user's stored file contents, shared by every version that has them. */
+  cloudBlobs: defineTable({
+    userId: v.string(),
+    sha256: v.string(),
+    storageId: v.id("_storage"),
+    byteLength: v.number(),
+    /** How many versions use it; it's deleted at 0. */
+    refs: v.number(),
+  }).index("by_userId_and_sha256", ["userId", "sha256"]),
+
+  /** What each user's cloud files take up, against CLOUD_LIMIT_BYTES. */
+  cloudUsage: defineTable({ userId: v.string(), bytes: v.number() }).index(
+    "by_userId",
+    ["userId"]
+  ),
+
   /** Each player's battle record, for the leaderboard. */
   battleStats: defineTable({
     userId: v.string(),

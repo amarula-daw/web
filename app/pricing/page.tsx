@@ -11,6 +11,7 @@ import {
 } from "@/lib/daw-subscription"
 import page from "@/components/releases/releases.module.css"
 import styles from "@/components/marketing/information.module.css"
+import { CLOUD_LIMIT_BYTES } from "@/convex/cloudRules"
 
 export const metadata: Metadata = {
   title: "Pricing · Amarula",
@@ -91,7 +92,10 @@ export default async function PricingPage() {
               </p>
               <ul>
                 <li>Awma’s help inside your session</li>
-                <li>Cloud and online features</li>
+                <li>
+                  {CLOUD_LIMIT_BYTES / 1024 ** 3} GB of cloud projects, with
+                  version history, on all your computers
+                </li>
                 <li>
                   {money(plan.awmaBudgetMicros / 10_000)} of AI usage each month
                 </li>
