@@ -30,4 +30,9 @@ crons.interval(
   { hours: 1 },
   internal.battles.closeStale
 )
+crons.interval(
+  "end live sessions whose owners left",
+  { minutes: 10 },
+  internal.liveSessions.endStale
+)
 export default crons

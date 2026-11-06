@@ -18,6 +18,8 @@ import type * as cloudRules from "../cloudRules.js";
 import type * as crons from "../crons.js";
 import type * as entitlements from "../entitlements.js";
 import type * as licenses from "../licenses.js";
+import type * as liveSessionRules from "../liveSessionRules.js";
+import type * as liveSessions from "../liveSessions.js";
 import type * as marketplace from "../marketplace.js";
 import type * as server from "../server.js";
 
@@ -38,6 +40,8 @@ declare const fullApi: ApiFromModules<{
   crons: typeof crons;
   entitlements: typeof entitlements;
   licenses: typeof licenses;
+  liveSessionRules: typeof liveSessionRules;
+  liveSessions: typeof liveSessions;
   marketplace: typeof marketplace;
   server: typeof server;
 }>;

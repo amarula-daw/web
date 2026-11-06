@@ -350,4 +350,48 @@ export default defineSchema({
   })
     .index("by_userId", ["userId"])
     .index("by_points", ["points"]),
+
+  /**
+   * Live sessions: an owner shares their open project and guests join it
+   * from the desktop app. The site only introduces them (invite codes,
+   * membership, WebRTC signaling); the project never passes through here.
+   * Rules in liveSessionRules.ts.
+   */
+  liveSessions: defineTable({
+    /** Invite code, unique among open sessions. */
+    code: v.string(),
+    ownerId: v.string(),
+    status: v.union(v.literal("open"), v.literal("ended")),
+    createdAt: v.number(),
+  })
+    .index("by_code_and_status", ["code", "status"])
+    .index("by_ownerId_and_status", ["ownerId", "status"])
+    .index("by_status_and_createdAt", ["status", "createdAt"]),
+
+  liveSessionMembers: defineTable({
+    sessionId: v.id("liveSessions"),
+    userId: v.string(),
+    name: v.string(),
+    /** A fresh id each time they join, which the owner's host knows them by. */
+    participantId: v.string(),
+    isOwner: v.boolean(),
+    joinedAt: v.number(),
+    /** Their app's last poll; offline after a while without one. */
+    lastSeenAt: v.number(),
+    leftAt: v.union(v.number(), v.null()),
+    /** Removed by the owner: they can't rejoin this session. */
+    removed: v.boolean(),
+  })
+    .index("by_sessionId_and_userId", ["sessionId", "userId"])
+    .index("by_userId_and_leftAt", ["userId", "leftAt"]),
+
+  /** Signaling waiting to be picked up by its recipient's next poll. */
+  liveSessionSignals: defineTable({
+    sessionId: v.id("liveSessions"),
+    from: v.string(),
+    to: v.string(),
+    kind: v.union(v.literal("offer"), v.literal("answer"), v.literal("bye")),
+    sdp: v.string(),
+    createdAt: v.number(),
+  }).index("by_sessionId_and_to", ["sessionId", "to"]),
 })
