@@ -5,7 +5,7 @@ import { costMicros } from "./pricing"
 
 describe("Awma pricing", () => {
   test("charges Sonnet's input, cache and output rates", () => {
-    // $2/M input, $10/M output, $0.20/M cache reads, 1.25x and 2x cache writes.
+    // $2/M input, $10/M output, $0.10/M cache reads, 1.25x and 2x cache writes.
     assert.equal(
       costMicros("claude-sonnet-5-5", {
         input_tokens: 1000,
@@ -16,7 +16,7 @@ describe("Awma pricing", () => {
           ephemeral_1h_input_tokens: 1000,
         },
       }),
-      2000 + 5000 + 2000 + 5000 + 4000
+      2000 + 5000 + 1000 + 5000 + 4000
     )
   })
 

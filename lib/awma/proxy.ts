@@ -9,8 +9,8 @@ import { getDawPlan } from "@/lib/daw-subscription"
 
 /*
  * Awma's requests to Claude, through the website: the desktop app's Awma
- * points the Claude Agent SDK here (ANTHROPIC_BASE_URL) with the user's
- * Clerk OAuth access token, and this forwards to Anthropic with the
+ * sends its Messages API requests here (as the Anthropic library's base
+ * URL) with the user's Clerk OAuth access token, and this forwards to Anthropic with the
  * server's own key. Nothing reaches Anthropic unless the user has the
  * subscription and is within its limits: the month's allowance, then their
  * Awma packs.
@@ -31,7 +31,7 @@ type Allowed = {
   }
 }
 
-/** An error in the Messages API's own shape, so Claude Code shows the message. */
+/** An error in the Messages API's own shape, so Awma shows the message in its chat. */
 export function apiError(status: number, type: string, message: string) {
   return Response.json(
     { type: "error", error: { type, message } },
@@ -101,7 +101,7 @@ export async function authorize(
       awmaMode(standing, getDawPlan(entitlement.plan).awmaBudgetMicros) ===
       "paused"
     )
-      // Not a 429: Claude Code would keep retrying.
+      // Not a 429: the app would retry it.
       return {
         error: apiError(
           400,

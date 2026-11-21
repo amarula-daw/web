@@ -11,7 +11,7 @@ subscription and its limits and holds the Anthropic API key.
 | Route                                     | What                                                                                                                                                                                                                                      |
 | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET /api/desktop/entitlement`            | Who the OAuth token belongs to, whether they own the license, whether their subscription (`CLERK_AWMA_PLAN_ID`) is active, and this month's Awma usage: the allowance used, packs left, and the mode (`included`, `credits` or `paused`). The app checks it on sign-in, every 30 minutes, and after Awma's turns. |
-| `POST /api/awma/v1/messages`              | Claude's Messages API for Awma, metered (`lib/awma/proxy.ts`). Awma's Claude Agent SDK uses `<origin>/api/awma` as its `ANTHROPIC_BASE_URL`.                                                                                              |
+| `POST /api/awma/v1/messages`              | Claude's Messages API for Awma, metered (`lib/awma/proxy.ts`). Awma sends its requests to `<origin>/api/awma` (the Anthropic library's base URL).                                                                                              |
 | `POST /api/awma/v1/messages/count_tokens` | Token counting for Awma (free, subscribers only).                                                                                                                                                                                         |
 
 The app's anonymous, opt-in usage analytics go to `POST /api/desktop/analytics` (no sign-in); see [analytics.md](analytics.md).
@@ -26,7 +26,7 @@ Every Awma request is checked before it reaches Anthropic:
 - **Monthly allowance:** $7 of Anthropic usage per subscriber per month (`lib/daw-subscription.ts`), counted from the subscription's period start (annual plans get a fresh allowance each month). Each response's cost is worked out from the usage Anthropic reports (`lib/awma/pricing.ts`, including cache reads and writes) and charged in Convex (`convex/awma.ts`), streamed replies included, and even when the app stops reading part way.
 - **Past the allowance** (`lib/awma/mode.ts`): what goes over comes out of the user's Awma packs; with none left (or under 5¢ left), requests fail with a message saying when it resets. The app shows the meter in the Awma panel and Settings → Account.
 - **Rate limits:** 30 requests a minute and 1,500 a day per user (token buckets), and at most 2 running at once.
-- **Request limits:** only Awma's models (`claude-sonnet-5-5`, and `claude-haiku-5-5` for Claude Code's small background calls), responses capped at 32K tokens, bodies at 4 MB.
+- **Request limits:** only Awma's models (`claude-sonnet-5-5`, and `claude-haiku-5-5` for small background jobs), responses capped at 32K tokens, bodies at 4 MB.
 - The server's Anthropic key is never sent to the app, and Anthropic's authentication errors are reported as a generic service error.
 
 A request that starts under the allowance can overshoot it by its own cost (at most two at once), so the effective cap is slightly above the allowance in the worst case.

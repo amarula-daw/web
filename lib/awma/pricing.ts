@@ -1,7 +1,7 @@
 /*
  * What Awma's requests cost, in micro-dollars (millionths of a dollar), from
  * the usage Anthropic reports. Prices are Anthropic's first-party rates per
- * million tokens (October 2026); cache writes cost 1.25× input for the
+ * million tokens (November 2026); cache writes cost 1.25× input for the
  * 5-minute cache and 2× for the 1-hour cache.
  */
 
@@ -11,8 +11,9 @@ type Price = { input: number; output: number; cacheRead: number }
 export const PRICES: Record<string, Price> = {
   // Awma's own model; keep in sync with AWMA_MODEL in the desktop app's
   // apps/agent/src/session.ts.
-  "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.2 },
-  // Claude Code's quick background calls (titles, summaries).
+  "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1 },
+  // Small background jobs (naming projects, summarizing plugin manuals);
+  // app builds from before November 2026 also sent Claude Code's own here.
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01 },
 }
 
