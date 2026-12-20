@@ -878,7 +878,7 @@
       "id": "linux-build",
       "title": "Run Amarula on Linux",
       "summary": "Make music on Linux with low-latency audio through PipeWire, JACK or ALSA and native Linux plugins.",
-      "status": "idea",
+      "status": "in-progress",
       "phase": 2,
       "area": "Foundation"
     }
