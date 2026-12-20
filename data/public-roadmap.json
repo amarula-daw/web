@@ -35,6 +35,14 @@
       "area": "Foundation"
     },
     {
+      "id": "linux-build",
+      "title": "Run Amarula on Linux",
+      "summary": "Make music on Linux with low-latency audio through PipeWire, JACK or ALSA and native Linux plugins.",
+      "status": "in-progress",
+      "phase": 1,
+      "area": "Foundation"
+    },
+    {
       "id": "keybind-settings",
       "title": "Choose your own shortcuts",
       "summary": "Reassign actions and see the new keys in menus.",
@@ -871,14 +879,6 @@
       "title": "Check Windows updates before installing",
       "summary": "Have Amarula verify the publisher of an update before running it.",
       "status": "planned",
-      "phase": 2,
-      "area": "Foundation"
-    },
-    {
-      "id": "linux-build",
-      "title": "Run Amarula on Linux",
-      "summary": "Make music on Linux with low-latency audio through PipeWire, JACK or ALSA and native Linux plugins.",
-      "status": "in-progress",
       "phase": 2,
       "area": "Foundation"
     }

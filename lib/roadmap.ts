@@ -38,6 +38,8 @@ export type RoadmapFeature = {
   /** The phase's name, or "Phase N" when the file doesn't name it. */
   phaseName: string | null
   area: string
+  /** Worth trying but may not work as intended: it ships off, for users to opt in to. */
+  experimental: boolean
 }
 
 export type Roadmap = {
@@ -92,6 +94,7 @@ export function parseRoadmap(raw: unknown): Roadmap {
       phaseName:
         phase === null ? null : (phaseNames.get(phase) ?? `Phase ${phase}`),
       area: text(feature.area) || OTHER_AREA,
+      experimental: feature.experimental === true,
     })
   }
 

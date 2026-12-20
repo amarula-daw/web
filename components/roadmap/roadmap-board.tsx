@@ -326,6 +326,14 @@ function FeatureGroups({
                   {feature.summary && <p>{feature.summary}</p>}
                   <div className={styles.meta}>
                     <span className={styles.badge}>{feature.area}</span>
+                    {feature.experimental && (
+                      <span
+                        className={styles.badge}
+                        title="May not work as intended. It ships off, for you to turn on."
+                      >
+                        Experimental
+                      </span>
+                    )}
                     {feature.phaseName && <span>{feature.phaseName}</span>}
                   </div>
                 </div>

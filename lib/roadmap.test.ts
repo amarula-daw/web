@@ -23,6 +23,7 @@ describe("parseRoadmap", () => {
           status: "planned",
           phase: 3,
           area: "MIDI",
+          experimental: true,
         },
       ],
     })
@@ -34,6 +35,10 @@ describe("parseRoadmap", () => {
       ]
     )
     assert.deepEqual(roadmap.areas, ["MIDI", "Recording"])
+    assert.deepEqual(
+      roadmap.features.map((f) => f.experimental),
+      [false, true]
+    )
   })
 
   test("tolerates unknown statuses, missing areas and junk", () => {
@@ -58,6 +63,7 @@ describe("parseRoadmap", () => {
         phase: null,
         phaseName: null,
         area: "Other",
+        experimental: false,
       },
     ])
     assert.deepEqual(parseRoadmap(null).features, [])
