@@ -327,8 +327,12 @@ export const poll = mutation({
       you: you.participantId,
       left: !isActive(you),
       removed: you.removed,
+      // Once they've left or been removed, they only see themselves.
       participants: members
-        .filter((member) => isActive(member) || member._id === you._id)
+        .filter(
+          (member) =>
+            member._id === you._id || (isActive(you) && isActive(member))
+        )
         .map((member) => ({
           participantId: member.participantId,
           // The owner's host needs guests' accounts to tell them apart.

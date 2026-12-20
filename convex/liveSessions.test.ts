@@ -103,6 +103,11 @@ describe("live sessions", () => {
     })
     const view = await poll("ana", code)
     assert.equal(view.removed, true)
+    // They no longer see who's in it.
+    assert.deepEqual(
+      view.participants.map((p) => p.isYou),
+      [true]
+    )
     assert.equal(view.left, true)
     await assert.rejects(join("ana", code), /removed you/)
   })
