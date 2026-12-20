@@ -3,7 +3,7 @@ import { NextResponse } from "next/server"
 
 /*
  * Until early access opens, signed-out visitors see only the landing page and
- * what it links to: releases, pricing, docs, the waitlist, signing in (and
+ * what it links to: releases, the roadmap, pricing, docs, the waitlist, signing in (and
  * invitation sign-ups), and legal pages. Accounts exist only for testers accepted from the
  * waitlist, so signing in unlocks the rest. API routes check their own auth
  * (the desktop app's OAuth tokens, and its marketplace).
@@ -12,6 +12,7 @@ const isPublic = createRouteMatcher([
   "/",
   "/landing",
   "/changelog",
+  "/roadmap",
   "/pricing",
   "/docs(.*)",
   "/demo-audio/(.*)",

@@ -88,6 +88,13 @@ export function MarketingNavbar({
               Docs
             </Link>
             <Link
+              className={styles.navOptional}
+              href="/roadmap"
+              aria-current={pathname === "/roadmap" ? "page" : undefined}
+            >
+              Roadmap
+            </Link>
+            <Link
               href="/changelog"
               aria-current={pathname === "/changelog" ? "page" : undefined}
             >

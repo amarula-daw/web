@@ -24,6 +24,7 @@ export async function StickyFooter() {
           <nav aria-label="Resources">
             <span>Resources</span>
             <Link href="/docs">Docs</Link>
+            <Link href="/roadmap">Roadmap</Link>
             <Link href="/changelog">Changelog</Link>
             <a
               href="https://github.com/amarula-daw/releases"

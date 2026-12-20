@@ -275,6 +275,10 @@
   .navbar:not(.dashboardNavbar) .navActions { gap: 8px; }
   .navbar .navLinks { flex-wrap: nowrap; justify-content: space-between; gap: 8px; font-size: 11px; }
 }
+/* The narrowest bar keeps Pricing and Docs; Roadmap stays in the footer. */
+@media (max-width: 420px) {
+  .navbar .navLinks .navOptional { display: none; }
+}
 /* Keep shared-layout projection inside the rounded navigation surface. */
 .navbar { overflow: clip; }
 .dashboardNavbar :is(a, button):focus-visible { outline-offset: 3px; }

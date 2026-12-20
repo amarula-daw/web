@@ -38,6 +38,23 @@ Visit `/landing` from the dashboard to see the marketing page while signed in; i
 
 Release notes render as Markdown with raw HTML disabled. Releases sort by publication date (the API’s response order is not reliable for this repository), and the download page selects the latest regular release and latest nightly that have uploaded installers. Asset names determine platform/architecture; only actual published installers are offered, with their GitHub download URLs. New releases and assets appear after cache revalidation without a website deployment. Add real builds in GitHub Releases, not in website source.
 
+## Roadmap
+
+`/roadmap` is public. Its features come from `data/public-roadmap.json`, which the desktop repo generates from its `features/` files and a GitHub Action commits here; `lib/roadmap.ts` checks it on load, skipping malformed entries and statuses the site doesn't label yet (done → Built, review → Testing, in-progress → In progress, planned → Planned, idea → Exploring). A new file needs a deploy to show.
+
+Votes and suggestions live in Convex (`convex/roadmap.ts`, rules in `convex/roadmapRules.ts`) behind the page's server actions (`app/roadmap/actions.ts`), which check the Clerk session and pass `CONVEX_SERVER_SECRET`. Reading needs no account; voting and suggesting do. One vote per user per feature or suggestion (voting again takes it back), and 5 suggestions per user a day. If Convex can't be reached, the roadmap still shows without votes.
+
+Moderate suggestions from the CLI (add `--prod` for production):
+
+```sh
+# Status: open, planned, declined or shipped. featureId links the roadmap feature it became; null unlinks it.
+bunx convex run roadmap:setSuggestionStatus '{"id": "<suggestion id>", "status": "planned", "featureId": "capture-midi"}'
+# Delete one (spam, say) and its votes.
+bunx convex run roadmap:removeSuggestion '{"id": "<suggestion id>"}'
+```
+
+Suggestion ids are in the Convex dashboard's `roadmapSuggestions` table.
+
 ## Development
 
 ```sh

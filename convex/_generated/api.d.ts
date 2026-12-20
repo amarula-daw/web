@@ -21,6 +21,8 @@ import type * as licenses from "../licenses.js";
 import type * as liveSessionRules from "../liveSessionRules.js";
 import type * as liveSessions from "../liveSessions.js";
 import type * as marketplace from "../marketplace.js";
+import type * as roadmap from "../roadmap.js";
+import type * as roadmapRules from "../roadmapRules.js";
 import type * as server from "../server.js";
 
 import type {
@@ -43,6 +45,8 @@ declare const fullApi: ApiFromModules<{
   liveSessionRules: typeof liveSessionRules;
   liveSessions: typeof liveSessions;
   marketplace: typeof marketplace;
+  roadmap: typeof roadmap;
+  roadmapRules: typeof roadmapRules;
   server: typeof server;
 }>;
 

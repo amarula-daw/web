@@ -1,0 +1,80 @@
+{
+  "phases": [
+    { "number": 1, "name": "Private alpha" },
+    { "number": 2, "name": "Invite beta" }
+  ],
+  "features": [
+    {
+      "id": "capture-midi",
+      "title": "Keep the idea you just played",
+      "summary": "Turn the last notes you played into a clip even if you forgot to hit Record.",
+      "status": "done",
+      "phase": 1,
+      "area": "Recording"
+    },
+    {
+      "id": "clip-launcher",
+      "title": "Clip launcher",
+      "summary": "A grid of clips per track, launched in time and recorded into the playlist.",
+      "status": "done",
+      "phase": 1,
+      "area": "Editing"
+    },
+    {
+      "id": "beat-battles",
+      "title": "Beat battles",
+      "summary": "Make a beat against up to 7 others on a timer, then rate each other's anonymously.",
+      "status": "review",
+      "phase": 1,
+      "area": "Collaboration"
+    },
+    {
+      "id": "cloud-projects",
+      "title": "Cloud projects",
+      "summary": "Keep a project in the cloud and open it on any of your computers.",
+      "status": "in-progress",
+      "phase": 1,
+      "area": "Collaboration"
+    },
+    {
+      "id": "chord-track",
+      "title": "Chord track",
+      "summary": "A lane of chords over the song that clips and the piano roll follow.",
+      "status": "planned",
+      "phase": 1,
+      "area": "MIDI"
+    },
+    {
+      "id": "ableton-link",
+      "title": "Ableton Link",
+      "summary": "Play in tempo with other apps and devices on the same network.",
+      "status": "planned",
+      "phase": 2,
+      "area": "MIDI"
+    },
+    {
+      "id": "audio-warping",
+      "title": "Audio warping",
+      "summary": "Audio clips follow the tempo, transpose, reverse and stretch.",
+      "status": "in-progress",
+      "phase": 1,
+      "area": "Editing"
+    },
+    {
+      "id": "clap-plugins",
+      "title": "CLAP plugins",
+      "summary": "Use CLAP plugins as effects and instruments, beside VST3 and Audio Unit.",
+      "status": "idea",
+      "phase": 2,
+      "area": "Mixing"
+    },
+    {
+      "id": "cloud-stem-split",
+      "title": "Cloud stem split",
+      "summary": "Split a clip into cleaner, more detailed stems in the cloud, while the local split stays free.",
+      "status": "idea",
+      "phase": 2,
+      "area": "Editing"
+    }
+  ]
+}

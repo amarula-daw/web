@@ -1,6 +1,8 @@
 import { defineSchema, defineTable } from "convex/server"
 import { v } from "convex/values"
 
+import { suggestionStatus } from "./roadmapRules"
+
 export const entitlement = v.object({
   active: v.boolean(),
   // A cache: rows from before the current plans (another plan, or none) are
@@ -339,6 +341,38 @@ export default defineSchema({
     "by_userId",
     ["userId"]
   ),
+
+  /**
+   * The public roadmap (/roadmap): what people suggest, and their votes on
+   * suggestions and on the roadmap's features (which live in the site's
+   * data/public-roadmap.json, not here). Rules in roadmapRules.ts.
+   */
+  roadmapSuggestions: defineTable({
+    title: v.string(),
+    body: v.string(),
+    userId: v.string(),
+    /** The name shown with it, as of when it was posted. */
+    authorName: v.string(),
+    status: suggestionStatus,
+    /** The roadmap feature it became, set by moderation. */
+    featureId: v.optional(v.string()),
+    /** Its votes, kept in step with roadmapVotes. */
+    votes: v.number(),
+    createdAt: v.number(),
+  })
+    .index("by_votes", ["votes"])
+    .index("by_createdAt", ["createdAt"]),
+
+  /** One per user and target: "feature:<id>" or "suggestion:<docId>". */
+  roadmapVotes: defineTable({ userId: v.string(), target: v.string() })
+    .index("by_userId_and_target", ["userId", "target"])
+    .index("by_target", ["target"]),
+
+  /** Each roadmap feature's votes, kept in step with roadmapVotes. */
+  roadmapFeatureVotes: defineTable({
+    featureId: v.string(),
+    votes: v.number(),
+  }).index("by_featureId", ["featureId"]),
 
   /** Each player's battle record, for the leaderboard. */
   battleStats: defineTable({
