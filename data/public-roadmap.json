@@ -1,9 +1,127 @@
 {
   "phases": [
-    { "number": 1, "name": "Private alpha" },
-    { "number": 2, "name": "Invite beta" }
+    {
+      "number": 1,
+      "name": "Private alpha"
+    },
+    {
+      "number": 2,
+      "name": "Invite beta"
+    }
   ],
   "features": [
+    {
+      "id": "plugin-crash-guard",
+      "title": "Reopen after a plugin crash",
+      "summary": "Leave the troublesome plugin off on the next launch until you enable it again.",
+      "status": "done",
+      "phase": 1,
+      "area": "Foundation"
+    },
+    {
+      "id": "windows-build",
+      "title": "Run Amarula on Windows",
+      "summary": "Use the desktop app on a 64-bit Windows computer.",
+      "status": "review",
+      "phase": 1,
+      "area": "Foundation"
+    },
+    {
+      "id": "asio-drivers",
+      "title": "Connect a Windows audio interface",
+      "summary": "Select your interface’s ASIO driver in audio settings.",
+      "status": "review",
+      "phase": 1,
+      "area": "Foundation"
+    },
+    {
+      "id": "keybind-settings",
+      "title": "Choose your own shortcuts",
+      "summary": "Reassign actions and see the new keys in menus.",
+      "status": "done",
+      "phase": 1,
+      "area": "Interface"
+    },
+    {
+      "id": "interactive-tutorials",
+      "title": "Learn inside a project",
+      "summary": "Follow a task step by step as Amarula points out each control.",
+      "status": "done",
+      "phase": 1,
+      "area": "Interface"
+    },
+    {
+      "id": "design-direction",
+      "title": "A clearer mixer and timeline",
+      "summary": "Keep sends, modulation and loudness easy to find. Make it clear what changed the sound, even after a typed command.",
+      "status": "in-progress",
+      "phase": 1,
+      "area": "Interface"
+    },
+    {
+      "id": "shortcut-presets",
+      "title": "Bring your shortcuts",
+      "summary": "Start with familiar keys from FL Studio, Ableton Live or Logic.",
+      "status": "done",
+      "phase": 1,
+      "area": "Interface"
+    },
+    {
+      "id": "coming-from-another-daw",
+      "title": "Find familiar tools",
+      "summary": "Take a short tour based on the DAW you already know.",
+      "status": "idea",
+      "phase": 1,
+      "area": "Interface"
+    },
+    {
+      "id": "touch-gestures",
+      "title": "Edit with your fingers",
+      "summary": "Pinch to zoom, scroll with two fingers and drag along the ruler to hear a section.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Interface"
+    },
+    {
+      "id": "multi-touch-mixer",
+      "title": "Ride several faders at once",
+      "summary": "Move more than one level or pan control on a touchscreen.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Interface"
+    },
+    {
+      "id": "performance-panel",
+      "title": "Play on a touchscreen",
+      "summary": "Tap out drums, play a keyboard or slide a finger across a pad to change the sound.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Interface"
+    },
+    {
+      "id": "custom-themes-and-layouts",
+      "title": "Save your own workspace",
+      "summary": "Switch between layouts for recording, editing and mixing.",
+      "status": "idea",
+      "phase": 1,
+      "area": "Interface"
+    },
+    {
+      "id": "recording",
+      "title": "Record audio and MIDI",
+      "summary": "Arm a track, record a performance and undo a take in one step.",
+      "status": "done",
+      "phase": 1,
+      "area": "Recording"
+    },
+    {
+      "id": "take-comping",
+      "title": "Build a take from several passes",
+      "summary": "Loop a section and pick the strongest phrases from each take.",
+      "status": "done",
+      "phase": 1,
+      "area": "Recording"
+    },
     {
       "id": "capture-midi",
       "title": "Keep the idea you just played",
@@ -13,68 +131,756 @@
       "area": "Recording"
     },
     {
-      "id": "clip-launcher",
-      "title": "Clip launcher",
-      "summary": "A grid of clips per track, launched in time and recorded into the playlist.",
+      "id": "punch-range",
+      "title": "Retake just one phrase",
+      "summary": "Hear the lead-in and have recording start and stop at the points you set.",
+      "status": "done",
+      "phase": 1,
+      "area": "Recording"
+    },
+    {
+      "id": "loop-recording-modes",
+      "title": "Choose what each pass keeps",
+      "summary": "Layer a new part, replace a pass or keep separate takes for audio and MIDI.",
+      "status": "done",
+      "phase": 1,
+      "area": "Recording"
+    },
+    {
+      "id": "metronome-options",
+      "title": "Customize the click",
+      "summary": "Set accents, subdivisions and volume or hear the click only while recording.",
+      "status": "done",
+      "phase": 1,
+      "area": "Recording"
+    },
+    {
+      "id": "tuner",
+      "title": "Tune an instrument",
+      "summary": "Check your tuning before recording a part.",
+      "status": "done",
+      "phase": 1,
+      "area": "Recording"
+    },
+    {
+      "id": "consolidate-and-freeze",
+      "title": "Free up processing power",
+      "summary": "Render demanding tracks to audio while keeping the option to return to the originals.",
       "status": "done",
       "phase": 1,
       "area": "Editing"
     },
     {
-      "id": "beat-battles",
-      "title": "Beat battles",
-      "summary": "Make a beat against up to 7 others on a timer, then rate each other's anonymously.",
-      "status": "review",
+      "id": "automation-lanes",
+      "title": "Draw changes over time",
+      "summary": "Shape volume, pan and plugin controls with curves.",
+      "status": "done",
       "phase": 1,
-      "area": "Collaboration"
+      "area": "Editing"
     },
     {
-      "id": "cloud-projects",
-      "title": "Cloud projects",
-      "summary": "Keep a project in the cloud and open it on any of your computers.",
-      "status": "in-progress",
+      "id": "tempo-and-meter-automation",
+      "title": "Change tempo and time signature",
+      "summary": "Program a slowdown or switch meter partway through a song.",
+      "status": "done",
       "phase": 1,
-      "area": "Collaboration"
+      "area": "Editing"
+    },
+    {
+      "id": "split-to-stems",
+      "title": "Separate a recording into parts",
+      "summary": "Split audio into vocals, drums, bass and the remaining sounds on your computer.",
+      "status": "done",
+      "phase": 1,
+      "area": "Editing"
+    },
+    {
+      "id": "cloud-stem-split",
+      "title": "Cleaner stems in the cloud",
+      "summary": "Split a song into more detailed stems with Awma + Cloud. Splitting on your computer stays free.",
+      "status": "idea",
+      "phase": 1,
+      "area": "Editing"
+    },
+    {
+      "id": "clip-launcher",
+      "title": "Try loops against each other",
+      "summary": "Launch clips in time and record the performance into the arrangement.",
+      "status": "done",
+      "phase": 1,
+      "area": "Editing"
+    },
+    {
+      "id": "crossfades",
+      "title": "Smooth the join between takes",
+      "summary": "Blend overlapping clips so the transition sounds natural.",
+      "status": "done",
+      "phase": 1,
+      "area": "Editing"
+    },
+    {
+      "id": "warp-markers",
+      "title": "Tighten a performance",
+      "summary": "Move individual hits or syllables into time within an audio clip.",
+      "status": "done",
+      "phase": 1,
+      "area": "Editing"
+    },
+    {
+      "id": "clip-gain",
+      "title": "Balance a single phrase",
+      "summary": "Raise or lower one clip without moving the track fader.",
+      "status": "done",
+      "phase": 1,
+      "area": "Editing"
+    },
+    {
+      "id": "slice-to-sampler",
+      "title": "Play pieces of a loop",
+      "summary": "Chop a recording into slices and trigger them from a sampler.",
+      "status": "done",
+      "phase": 1,
+      "area": "Editing"
+    },
+    {
+      "id": "clip-effects",
+      "title": "Treat a single clip",
+      "summary": "Put an effect on one phrase without affecting the rest of the track.",
+      "status": "done",
+      "phase": 1,
+      "area": "Editing"
+    },
+    {
+      "id": "arranger-track",
+      "title": "Rearrange whole sections",
+      "summary": "Work with verses and choruses as sections on the timeline.",
+      "status": "done",
+      "phase": 1,
+      "area": "Editing"
+    },
+    {
+      "id": "container-clips",
+      "title": "Move a group of clips as one",
+      "summary": "Loop or copy several clips together while keeping the parts inside.",
+      "status": "idea",
+      "phase": 1,
+      "area": "Editing"
+    },
+    {
+      "id": "video-track",
+      "title": "Write to picture",
+      "summary": "Keep video in sync with the song while composing a score.",
+      "status": "idea",
+      "phase": 1,
+      "area": "Editing"
+    },
+    {
+      "id": "pitch-correction",
+      "title": "Tune individual notes",
+      "summary": "Adjust the pitch of a vocal or a solo instrument one note at a time.",
+      "status": "idea",
+      "phase": 1,
+      "area": "Editing"
+    },
+    {
+      "id": "linked-midi-clips",
+      "title": "Edit repeated patterns together",
+      "summary": "Change a pattern once and have its linked copies follow.",
+      "status": "done",
+      "phase": 1,
+      "area": "MIDI"
+    },
+    {
+      "id": "scales-and-chord-stamps",
+      "title": "Sketch chords in the piano roll",
+      "summary": "Use scale guides and place chords without drawing every note separately.",
+      "status": "done",
+      "phase": 1,
+      "area": "MIDI"
+    },
+    {
+      "id": "ghost-notes",
+      "title": "See other parts while writing",
+      "summary": "Use notes from another part as a guide in the piano roll.",
+      "status": "done",
+      "phase": 1,
+      "area": "MIDI"
+    },
+    {
+      "id": "step-sequencer",
+      "title": "Program a beat on a grid",
+      "summary": "Place hits one step at a time to build a rhythm.",
+      "status": "done",
+      "phase": 1,
+      "area": "MIDI"
+    },
+    {
+      "id": "midi-learn",
+      "title": "Map a knob to a control",
+      "summary": "Connect a physical controller to a control in Amarula.",
+      "status": "done",
+      "phase": 1,
+      "area": "MIDI"
     },
     {
       "id": "chord-track",
-      "title": "Chord track",
-      "summary": "A lane of chords over the song that clips and the piano roll follow.",
+      "title": "Map out a chord progression",
+      "summary": "Give clips and the piano roll a shared guide to the chords in each section.",
+      "status": "planned",
+      "phase": 1,
+      "area": "MIDI"
+    },
+    {
+      "id": "hum-and-beatbox-to-midi",
+      "title": "Sing or beatbox a part",
+      "summary": "Turn a hummed melody or vocal rhythm into notes you can edit.",
+      "status": "planned",
+      "phase": 1,
+      "area": "MIDI"
+    },
+    {
+      "id": "mpe",
+      "title": "Shape each note individually",
+      "summary": "Play or edit bends and expression on one note while the rest of a chord holds steady.",
+      "status": "done",
+      "phase": 1,
+      "area": "MIDI"
+    },
+    {
+      "id": "groove-templates",
+      "title": "Borrow the feel of another part",
+      "summary": "Apply the timing of another clip or a groove preset when quantizing.",
+      "status": "planned",
+      "phase": 1,
+      "area": "MIDI"
+    },
+    {
+      "id": "step-input",
+      "title": "Enter one note at a time",
+      "summary": "Build a part from a MIDI keyboard without having to play it at full speed.",
+      "status": "planned",
+      "phase": 1,
+      "area": "MIDI"
+    },
+    {
+      "id": "midi-out",
+      "title": "Play external synths",
+      "summary": "Send notes from a track to hardware or another music app.",
+      "status": "planned",
+      "phase": 1,
+      "area": "MIDI"
+    },
+    {
+      "id": "control-surfaces",
+      "title": "Mix with physical controls",
+      "summary": "Use Mackie Control or HUI hardware to move faders and control playback.",
       "status": "planned",
       "phase": 1,
       "area": "MIDI"
     },
     {
       "id": "ableton-link",
-      "title": "Ableton Link",
-      "summary": "Play in tempo with other apps and devices on the same network.",
+      "title": "Stay in time with other apps",
+      "summary": "Share tempo with compatible devices and apps on the same network.",
       "status": "planned",
-      "phase": 2,
+      "phase": 1,
       "area": "MIDI"
     },
     {
-      "id": "audio-warping",
-      "title": "Audio warping",
-      "summary": "Audio clips follow the tempo, transpose, reverse and stretch.",
-      "status": "in-progress",
+      "id": "midi-clock",
+      "title": "Sync with studio gear",
+      "summary": "Send or follow clock and timecode to keep external gear in sync.",
+      "status": "planned",
       "phase": 1,
-      "area": "Editing"
+      "area": "MIDI"
     },
     {
-      "id": "clap-plugins",
-      "title": "CLAP plugins",
-      "summary": "Use CLAP plugins as effects and instruments, beside VST3 and Audio Unit.",
-      "status": "idea",
-      "phase": 2,
+      "id": "sends-between-tracks",
+      "title": "Share a reverb or delay",
+      "summary": "Send different amounts of several tracks to one effect.",
+      "status": "done",
+      "phase": 1,
       "area": "Mixing"
     },
     {
-      "id": "cloud-stem-split",
-      "title": "Cloud stem split",
-      "summary": "Split a clip into cleaner, more detailed stems in the cloud, while the local split stays free.",
+      "id": "mixer-polish",
+      "title": "Check loudness and clipping",
+      "summary": "See when a channel clips and check the loudness of the full mix.",
+      "status": "done",
+      "phase": 1,
+      "area": "Mixing"
+    },
+    {
+      "id": "modulators",
+      "title": "Add movement to a sound",
+      "summary": "Make a control change automatically over time.",
+      "status": "done",
+      "phase": 1,
+      "area": "Mixing"
+    },
+    {
+      "id": "ara-plugins",
+      "title": "Edit a clip in Melodyne",
+      "summary": "Open a performance directly in a compatible editor without first playing it through in real time.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Mixing"
+    },
+    {
+      "id": "low-latency-live-mode",
+      "title": "Hear yourself with less delay",
+      "summary": "Switch to a smaller audio buffer while monitoring a performance.",
+      "status": "done",
+      "phase": 1,
+      "area": "Mixing"
+    },
+    {
+      "id": "output-routing",
+      "title": "Choose where each track goes",
+      "summary": "Send a track to a group, a bus or a separate hardware output.",
+      "status": "review",
+      "phase": 1,
+      "area": "Mixing"
+    },
+    {
+      "id": "multi-output-instruments",
+      "title": "Mix drum sounds separately",
+      "summary": "Give each output of one instrument its own channel, such as separate kick and snare faders.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Mixing"
+    },
+    {
+      "id": "instrument-racks",
+      "title": "Layer instruments or split a keyboard",
+      "summary": "Stack several sounds on the same notes or assign each sound its own range.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Mixing"
+    },
+    {
+      "id": "rack-presets",
+      "title": "Save an entire effects setup",
+      "summary": "Recall chains, effects and their shared controls on another channel.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Mixing"
+    },
+    {
+      "id": "rack-macro-automation",
+      "title": "Move several controls with one curve",
+      "summary": "Draw one automation lane for a knob that controls several settings.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Mixing"
+    },
+    {
+      "id": "track-presets",
+      "title": "Reuse a favorite channel",
+      "summary": "Save an instrument, effects and channel settings together for a new track.",
+      "status": "done",
+      "phase": 1,
+      "area": "Mixing"
+    },
+    {
+      "id": "amarula-virtual-device",
+      "title": "Share audio with other apps",
+      "summary": "Let another app choose Amarula as an audio source.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Mixing"
+    },
+    {
+      "id": "hardware-inserts",
+      "title": "Use outboard gear in a mix",
+      "summary": "Route audio through external effects as part of a track’s effects chain.",
+      "status": "idea",
+      "phase": 1,
+      "area": "Mixing"
+    },
+    {
+      "id": "masking-view",
+      "title": "Find competing frequencies",
+      "summary": "See where two tracks overlap and make each other hard to hear.",
+      "status": "done",
+      "phase": 1,
+      "area": "Mixing"
+    },
+    {
+      "id": "clap-plugins",
+      "title": "Load CLAP instruments and effects",
+      "summary": "Use plugins in the CLAP format alongside VST3 and Audio Units.",
+      "status": "idea",
+      "phase": 1,
+      "area": "Mixing"
+    },
+    {
+      "id": "drum-sampler",
+      "title": "Make a kit from samples",
+      "summary": "Assign sounds to pads and shape how each hit plays.",
+      "status": "done",
+      "phase": 1,
+      "area": "Sounds"
+    },
+    {
+      "id": "multi-sample-instrument",
+      "title": "Build a playable instrument",
+      "summary": "Map different recordings to different notes and playing strengths.",
+      "status": "done",
+      "phase": 1,
+      "area": "Sounds"
+    },
+    {
+      "id": "browser-tags-and-search-syntax",
+      "title": "Find samples by key and tempo",
+      "summary": "Tag your files and narrow a search to kicks in F above 120 BPM, for example.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Sounds"
+    },
+    {
+      "id": "drum-sampler-choke-groups",
+      "title": "Make drum hits cut each other off",
+      "summary": "Let a closed hi-hat stop an open one, for example.",
+      "status": "done",
+      "phase": 1,
+      "area": "Sounds"
+    },
+    {
+      "id": "drop-files-from-finder",
+      "title": "Drag files into a song",
+      "summary": "Bring in audio or MIDI straight from Finder or File Explorer.",
+      "status": "review",
+      "phase": 1,
+      "area": "Sounds"
+    },
+    {
+      "id": "essentials",
+      "title": "Start with a free sound toolkit",
+      "summary": "Choose a starter set of instruments and effects when opening Amarula for the first time.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Sounds"
+    },
+    {
+      "id": "marketplace-on-macos-and-windows",
+      "title": "Find plugins for your computer",
+      "summary": "See and install versions suited to your Mac or Windows setup.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Sounds"
+    },
+    {
+      "id": "easier-installs",
+      "title": "Fill gaps in a project",
+      "summary": "Get missing marketplace items and the updates they need.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Sounds"
+    },
+    {
+      "id": "parameter-maps",
+      "title": "Ask for a plugin adjustment",
+      "summary": "Tell Awma which control to change, such as the attack on a compressor.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Sounds"
+    },
+    {
+      "id": "export-to-wav",
+      "title": "Render a WAV mix",
+      "summary": "Save the mix as a WAV file for listening or further work.",
+      "status": "done",
+      "phase": 1,
+      "area": "Projects"
+    },
+    {
+      "id": "midi-export",
+      "title": "Take notes into another app",
+      "summary": "Save MIDI parts for use in another sequencer.",
+      "status": "done",
+      "phase": 1,
+      "area": "Projects"
+    },
+    {
+      "id": "stem-mp3-and-flac-export",
+      "title": "Share a mix or separate tracks",
+      "summary": "Export individual stems or send a mix as MP3 or FLAC.",
+      "status": "done",
+      "phase": 1,
+      "area": "Projects"
+    },
+    {
+      "id": "autosave-and-crash-recovery",
+      "title": "Recover work after a crash",
+      "summary": "Return to an automatically saved version of the project.",
+      "status": "done",
+      "phase": 1,
+      "area": "Projects"
+    },
+    {
+      "id": "collect-and-save",
+      "title": "Pack a song for another computer",
+      "summary": "Gather the audio files a project uses alongside the project itself.",
+      "status": "done",
+      "phase": 1,
+      "area": "Projects"
+    },
+    {
+      "id": "missing-files-and-plugins",
+      "title": "Find what a song needs",
+      "summary": "See which files or plugins are missing when opening a project.",
+      "status": "done",
+      "phase": 1,
+      "area": "Projects"
+    },
+    {
+      "id": "project-snapshots",
+      "title": "Compare versions fairly",
+      "summary": "Save named versions and listen back at matched levels.",
+      "status": "done",
+      "phase": 1,
+      "area": "Projects"
+    },
+    {
+      "id": "project-templates",
+      "title": "Start from a familiar setup",
+      "summary": "Open a new song with a built-in template or a setup you saved.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Projects"
+    },
+    {
+      "id": "dawproject",
+      "title": "Move songs between DAWs",
+      "summary": "Exchange projects with compatible versions of Bitwig Studio, Studio One and Cubase using DAWproject.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Projects"
+    },
+    {
+      "id": "awma-guardrails",
+      "title": "Confirm destructive changes",
+      "summary": "Awma asks before carrying out destructive actions.",
+      "status": "done",
+      "phase": 1,
+      "area": "Awma"
+    },
+    {
+      "id": "recording-safe-commands",
+      "title": "Keep a take uninterrupted",
+      "summary": "Delay commands that would interfere with recording until the take ends.",
+      "status": "done",
+      "phase": 1,
+      "area": "Awma"
+    },
+    {
+      "id": "talkback",
+      "title": "Control a session by voice",
+      "summary": "Hold a key or pedal and speak a request while your hands are busy.",
+      "status": "done",
+      "phase": 1,
+      "area": "Awma"
+    },
+    {
+      "id": "session-prep",
+      "title": "Get ready to record by asking",
+      "summary": "Ask Amarula to create and arm a vocal track.",
+      "status": "done",
+      "phase": 1,
+      "area": "Awma"
+    },
+    {
+      "id": "turn-ai-off",
+      "title": "Work without AI",
+      "summary": "Hide Awma and stop the assistant with one setting.",
+      "status": "done",
+      "phase": 1,
+      "area": "Awma"
+    },
+    {
+      "id": "activity-feed",
+      "title": "Review what Awma changed",
+      "summary": "See edits in a list and undo a change from there.",
+      "status": "done",
+      "phase": 1,
+      "area": "Awma"
+    },
+    {
+      "id": "do-not-disturb-while-recording",
+      "title": "Hold suggestions until the take ends",
+      "summary": "Keep prompts out of the way while the artist is performing.",
+      "status": "idea",
+      "phase": 1,
+      "area": "Awma"
+    },
+    {
+      "id": "change-preview",
+      "title": "Review edits before applying them",
+      "summary": "See which parts of a song a typed request would affect before it runs.",
+      "status": "idea",
+      "phase": 1,
+      "area": "Awma"
+    },
+    {
+      "id": "other-daws-names",
+      "title": "Use words you already know",
+      "summary": "Ask for tools using familiar terms from FL Studio, Ableton Live or Logic.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Awma"
+    },
+    {
+      "id": "mix-helpers",
+      "title": "Get a second opinion on a mix",
+      "summary": "Check headroom and loudness or compare a mix with a reference.",
+      "status": "idea",
+      "phase": 1,
+      "area": "Awma"
+    },
+    {
+      "id": "preset-finder",
+      "title": "Describe the preset you want",
+      "summary": "Search across instruments for a sound such as a warm pad.",
+      "status": "idea",
+      "phase": 1,
+      "area": "Awma"
+    },
+    {
+      "id": "kit-builder",
+      "title": "Build kits from your samples",
+      "summary": "Ask Awma to assemble drum sounds from your own library.",
+      "status": "idea",
+      "phase": 1,
+      "area": "Awma"
+    },
+    {
+      "id": "project-tidying",
+      "title": "Clean up a session",
+      "summary": "Ask for track names and colors or help locating missing samples.",
+      "status": "idea",
+      "phase": 1,
+      "area": "Awma"
+    },
+    {
+      "id": "cloud-projects",
+      "title": "Pick up on another computer",
+      "summary": "Open a cloud project from another machine.",
+      "status": "done",
+      "phase": 1,
+      "area": "Collaboration"
+    },
+    {
+      "id": "live-sessions",
+      "title": "Work together on one song",
+      "summary": "Invite other musicians to edit a shared session.",
+      "status": "done",
+      "phase": 1,
+      "area": "Collaboration"
+    },
+    {
+      "id": "listening",
+      "title": "Listen to the host’s mix",
+      "summary": "Follow the song with a playhead that matches what you hear.",
+      "status": "done",
+      "phase": 1,
+      "area": "Collaboration"
+    },
+    {
+      "id": "playing-along",
+      "title": "Contribute a performance remotely",
+      "summary": "Play the host’s instruments from your controller or send audio for recording.",
+      "status": "done",
+      "phase": 1,
+      "area": "Collaboration"
+    },
+    {
+      "id": "per-person-undo",
+      "title": "Undo only your own edits",
+      "summary": "Take back a change without undoing someone else’s work.",
+      "status": "done",
+      "phase": 1,
+      "area": "Collaboration"
+    },
+    {
+      "id": "guest-delete-confirmation",
+      "title": "Ask before a guest deletes work",
+      "summary": "Let the project owner approve destructive edits from collaborators.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Collaboration"
+    },
+    {
+      "id": "turn-relay",
+      "title": "Join from more networks",
+      "summary": "Connect to live sessions even when the network blocks direct connections.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Collaboration"
+    },
+    {
+      "id": "plugin-and-file-checks-when-joining",
+      "title": "Check a shared project before playing",
+      "summary": "See which plugins and files you’re missing when you join.",
+      "status": "done",
+      "phase": 1,
+      "area": "Collaboration"
+    },
+    {
+      "id": "beat-battles",
+      "title": "Make beats against the clock",
+      "summary": "Compete in a timed session and rate the results anonymously.",
+      "status": "done",
+      "phase": 1,
+      "area": "Collaboration"
+    },
+    {
+      "id": "owner-only-awma-and-recording",
+      "title": "Choose who can start recording",
+      "summary": "Give the host control over access to recording and the host’s Awma allowance.",
+      "status": "planned",
+      "phase": 1,
+      "area": "Collaboration"
+    },
+    {
+      "id": "suggestions-and-votes",
+      "title": "Suggest and vote on the website",
+      "summary": "Use an Amarula account to propose features and support other musicians’ requests.",
+      "status": "in-progress",
+      "phase": 1,
+      "area": "Collaboration"
+    },
+    {
+      "id": "macos-signing-and-notarization",
+      "title": "Simpler installation on Mac",
+      "summary": "Let macOS verify the app’s publisher on first launch.",
+      "status": "planned",
+      "phase": 2,
+      "area": "Foundation"
+    },
+    {
+      "id": "authenticode-signing",
+      "title": "Verify the Windows installer",
+      "summary": "Show the publisher’s identity when installing Amarula.",
+      "status": "planned",
+      "phase": 2,
+      "area": "Foundation"
+    },
+    {
+      "id": "signed-windows-updates",
+      "title": "Check Windows updates before installing",
+      "summary": "Have Amarula verify the publisher of an update before running it.",
+      "status": "planned",
+      "phase": 2,
+      "area": "Foundation"
+    },
+    {
+      "id": "linux-build",
+      "title": "Run Amarula on Linux",
+      "summary": "Make music on Linux with low-latency audio through PipeWire, JACK or ALSA and native Linux plugins.",
       "status": "idea",
       "phase": 2,
-      "area": "Editing"
+      "area": "Foundation"
     }
   ]
 }
