@@ -21,6 +21,24 @@ const MAX_OUTPUT_TOKENS = 32_000
 /** The largest request body accepted. */
 const MAX_BODY_BYTES = 4 * 1024 * 1024
 const ANTHROPIC_URL = "https://api.anthropic.com"
+/**
+ * Server tools Awma may use: Anthropic charges only their tokens, which
+ * are metered. Others (web search, code execution) bill per use outside
+ * what this meters, so requests with them are refused.
+ */
+const FREE_SERVER_TOOL = /^tool_search_tool_(regex|bm25)_/
+/**
+ * Fields that bill per use, reach other servers (MCP connectors,
+ * containers), or change the price from the one metered (fast mode, other
+ * service tiers, inference regions).
+ */
+const REFUSED_FIELDS = [
+  "mcp_servers",
+  "container",
+  "speed",
+  "service_tier",
+  "inference_geo",
+]
 
 type Limited = { error: Response }
 type Allowed = {
@@ -126,6 +144,25 @@ async function startRequest(userId: string) {
   }
 }
 
+/**
+ * What a request asks for that Awma can't use, or null: a field or tool
+ * Anthropic would bill past the metered tokens.
+ */
+export function refusedFeature(body: Record<string, unknown>) {
+  for (const field of REFUSED_FIELDS)
+    if (body[field] !== undefined) return field
+  if (body.tools === undefined) return null
+  if (!Array.isArray(body.tools)) return "tools"
+  for (const tool of body.tools) {
+    if (!tool || typeof tool !== "object") return "tools"
+    const type: unknown = (tool as { type?: unknown }).type
+    if (type === undefined || type === "custom") continue
+    if (typeof type === "string" && FREE_SERVER_TOOL.test(type)) continue
+    return String(type)
+  }
+  return null
+}
+
 /** Reads and checks the request body: an allowed model, a capped response, and a sane size. */
 async function readBody(request: Request) {
   const text = await request.text()
@@ -139,13 +176,24 @@ async function readBody(request: Request) {
   } catch {
     return { error: apiError(400, "invalid_request_error", "Invalid JSON.") }
   }
+  if (!body || typeof body !== "object" || Array.isArray(body))
+    return { error: apiError(400, "invalid_request_error", "Invalid JSON.") }
   const model = String(body.model ?? "")
-  if (!(model in PRICES))
+  if (!Object.hasOwn(PRICES, model))
     return {
       error: apiError(
         400,
         "invalid_request_error",
         `Awma can't use the model ${model}.`
+      ),
+    }
+  const refused = refusedFeature(body)
+  if (refused)
+    return {
+      error: apiError(
+        400,
+        "invalid_request_error",
+        `Awma can't use ${refused}.`
       ),
     }
   if (typeof body.max_tokens === "number")
