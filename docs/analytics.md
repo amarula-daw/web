@@ -42,7 +42,9 @@ hold events from earlier launches):
 - At most 500 events a batch, 16 props an event; props are numbers, booleans
   or strings up to 128 characters (`lib/desktop/analytics.ts`). Events older
   than 90 days are refused.
-- 30 batches an hour per install (bursts up to 60). Answers `204`, `400` for a
+- 30 batches an hour per install (bursts up to 60), and 120 an hour per
+  network (bursts up to 240; keyed by a hash of the IP address, which isn't
+  stored). Answers `204`, `400` for a
   malformed batch, `413` over 512 KB, `429` over the limit.
 - Stored in Convex (`analyticsDays`) merged, to stay within the free plan's
   database storage: one row per install, UTC day and app version, holding an

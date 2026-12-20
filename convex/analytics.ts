@@ -7,13 +7,22 @@ import { dayOf, mergeEvents } from "./analyticsRollup"
 import { analyticsEventName } from "./schema"
 import { checkSecret, secretArg } from "./server"
 
-/** Batches per install: the app sends one every ten minutes, more after being offline. */
+/**
+ * Batches per install (the app sends one every ten minutes, more after
+ * being offline), and per network, since anyone can make up install ids.
+ */
 const rateLimiter = new RateLimiter(components.rateLimiter, {
   analyticsBatches: {
     kind: "token bucket",
     rate: 30,
     period: HOUR,
     capacity: 60,
+  },
+  analyticsSources: {
+    kind: "token bucket",
+    rate: 120,
+    period: HOUR,
+    capacity: 240,
   },
 })
 
@@ -26,6 +35,8 @@ export const MAX_EVENTS = 500
 export const record = mutation({
   args: {
     ...secretArg,
+    /** Where the batch came from: a keyed hash of its IP address, never the address. */
+    source: v.string(),
     installId: v.string(),
     app: v.object({
       version: v.string(),
@@ -44,12 +55,17 @@ export const record = mutation({
       })
     ),
   },
-  handler: async (ctx, { secret, installId, app, events }) => {
+  handler: async (ctx, { secret, source, installId, app, events }) => {
     checkSecret(secret)
-    const { ok } = await rateLimiter.limit(ctx, "analyticsBatches", {
-      key: installId,
-    })
-    if (!ok) return false
+    const limits = [
+      ["analyticsBatches", installId],
+      ["analyticsSources", source],
+    ] as const
+    // Check both first, so a batch refused by one doesn't use up the other.
+    for (const [name, key] of limits)
+      if (!(await rateLimiter.check(ctx, name, { key })).ok) return false
+    for (const [name, key] of limits)
+      await rateLimiter.limit(ctx, name, { key })
 
     const days = new Map<number, typeof events>()
     for (const event of events.slice(0, MAX_EVENTS)) {
