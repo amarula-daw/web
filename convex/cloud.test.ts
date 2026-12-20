@@ -186,6 +186,95 @@ describe("cloud projects", () => {
     )
   })
 
+  test("another user's stored files can't be taken or deleted", async () => {
+    const other = { secret, userId: "user_2" }
+    const theirs = await t.mutation(api.cloud.create, { ...other, name: "Hit" })
+    await t.mutation(api.cloud.prepare, {
+      ...other,
+      projectId: theirs.id,
+      files: [{ sha256: sha256("theirs"), byteLength: 6 }],
+    })
+    const storageId = await upload("theirs")
+    await t.mutation(api.cloud.commit, {
+      ...other,
+      projectId: theirs.id,
+      deviceName: "Their Mac",
+      baseVersion: null,
+      files: [
+        {
+          path: "Hit.amarula",
+          sha256: sha256("theirs"),
+          byteLength: 6,
+          storageId,
+        },
+      ],
+    })
+
+    const { id } = await t.mutation(api.cloud.create, { ...as, name: "Song" })
+    const commit = (path: string) =>
+      t.mutation(api.cloud.commit, {
+        ...as,
+        projectId: id,
+        deviceName: "Ada's Mac",
+        baseVersion: null,
+        files: [{ path, sha256: sha256("theirs"), byteLength: 6, storageId }],
+      })
+    assert.match((await commit("Song.amarula")).error!, /is missing/)
+    assert.match((await commit("../Song.amarula")).error!, /isn't a path/)
+    assert.ok(await t.run((ctx) => ctx.db.system.get("_storage", storageId)))
+    assert.equal(await blobCount(), 1)
+  })
+
+  test("a save sent again after it went through still works", async () => {
+    const { id } = await t.mutation(api.cloud.create, { ...as, name: "Song" })
+    const storageId = await upload("v1")
+    const commit = (baseVersion: number | null) =>
+      t.mutation(api.cloud.commit, {
+        ...as,
+        projectId: id,
+        deviceName: "Ada's Mac",
+        baseVersion,
+        files: [
+          {
+            path: "Song.amarula",
+            sha256: sha256("v1"),
+            byteLength: 2,
+            storageId,
+          },
+        ],
+      })
+    assert.equal((await commit(null)).error, null)
+    const again = await commit(1)
+    assert.equal(again.error, null)
+    assert.equal(again.version, 2)
+    assert.equal(await storedCount(), 1)
+  })
+
+  test("there has to be room for what's committed, whatever prepare was told", async () => {
+    const { id } = await t.mutation(api.cloud.create, { ...as, name: "Song" })
+    await t.run((ctx) =>
+      ctx.db.insert("cloudUsage", { userId, bytes: CLOUD_LIMIT_BYTES - 1 })
+    )
+    const storageId = await upload("v1")
+    const result = await t.mutation(api.cloud.commit, {
+      ...as,
+      projectId: id,
+      deviceName: "Ada's Mac",
+      baseVersion: null,
+      files: [
+        {
+          path: "Song.amarula",
+          sha256: sha256("v1"),
+          byteLength: 2,
+          storageId,
+        },
+      ],
+    })
+    assert.match(result.error!, /There isn't room/)
+    assert.equal(await storedCount(), 0)
+    assert.equal(await blobCount(), 0)
+  })
+
   test("there has to be room", async () => {
     const { id } = await t.mutation(api.cloud.create, { ...as, name: "Song" })
     await assert.rejects(

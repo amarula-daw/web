@@ -31,6 +31,7 @@ import {
 } from "./battleRules"
 import { battleStatus } from "./schema"
 import { checkSecret, secretArg } from "./server"
+import { uploadClaims } from "./uploads"
 
 /*
  * Beat battles, called by the website's /api/battles routes for the desktop
@@ -522,8 +523,20 @@ export const submit = mutation({
   ): Promise<{ error: string } | { error: null }> => {
     checkSecret(secret)
     const fileId = ctx.db.system.normalizeId("_storage", storageId)
-    const file = fileId && (await ctx.db.system.get("_storage", fileId))
-    if (!fileId || !file) throw fail("The upload is missing")
+    const file = fileId && (await uploadClaims(ctx)(fileId))
+    if (!fileId || !file) {
+      // Their entry, sent again, stays; any other stored file isn't theirs to enter.
+      const entry =
+        fileId &&
+        (await ctx.db
+          .query("battleSubmissions")
+          .withIndex("by_storageId", (q) => q.eq("storageId", fileId))
+          .first())
+      const entered = entry && (await ctx.db.get("battles", entry.battleId))
+      if (entry && entry.userId === userId && entered?.code === code)
+        return { error: null }
+      throw fail("The upload is missing")
+    }
     const reject = async (error: string) => {
       await ctx.storage.delete(fileId)
       return { error }
@@ -560,7 +573,6 @@ export const submit = mutation({
         q.eq("battleId", battle._id).eq("userId", userId)
       )
       .unique()
-    if (existing?.storageId === fileId) return { error: null }
     if (existing) {
       if (existing.storageId) await ctx.storage.delete(existing.storageId)
       await ctx.db.patch("battleSubmissions", existing._id, fields)

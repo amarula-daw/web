@@ -22,6 +22,7 @@ import {
   projectFileOf,
 } from "./cloudRules"
 import { checkSecret, secretArg } from "./server"
+import { uploadClaims } from "./uploads"
 
 /*
  * Cloud projects, called by the website's /api/cloud routes for the desktop
@@ -285,9 +286,11 @@ export const commit = mutation({
       const id = ctx.db.system.normalizeId("_storage", file.storageId)
       if (id) uploads.set(file.storageId, id)
     }
+    // Only the app's own fresh uploads are thrown away, never stored files.
+    const unclaimedUpload = uploadClaims(ctx)
     const reject = async (error: string) => {
       for (const id of uploads.values())
-        if (!(await isStoredBlob(ctx, userId, id))) await ctx.storage.delete(id)
+        if (await unclaimedUpload(id)) await ctx.storage.delete(id)
       return { error }
     }
 
@@ -321,7 +324,10 @@ export const commit = mutation({
     for (const file of files) {
       if (!file.storageId) continue
       const id = uploads.get(file.storageId)
-      const stored = id && (await ctx.db.system.get("_storage", id))
+      // Sent again after a save that went through: it's already theirs.
+      if (id && (await findBlob(ctx, userId, file.sha256))?.storageId === id)
+        continue
+      const stored = id && (await unclaimedUpload(id))
       if (!id || !stored)
         return reject(`The upload of '${file.path}' is missing`)
       if (
@@ -338,6 +344,25 @@ export const commit = mutation({
       })
     }
 
+    // Every distinct file must be stored already or uploaded now, and the
+    // new ones must fit: prepare's sizes were only the app's word.
+    let adding = 0
+    for (const sha256 of new Set(files.map((file) => file.sha256))) {
+      if (await findBlob(ctx, userId, sha256)) continue
+      const blob = added.find((item) => item.sha256 === sha256)
+      if (!blob) return reject("A file wasn't uploaded; try again")
+      if (blob.byteLength > MAX_FILE_BYTES)
+        return reject(
+          `Files in the cloud can be up to ${MAX_FILE_BYTES / 1024 ** 3} GB`
+        )
+      adding += blob.byteLength
+    }
+    const used = (await usageOf(ctx, userId))?.bytes ?? 0
+    if (used + adding > CLOUD_LIMIT_BYTES)
+      return reject(
+        `There isn't room in your cloud for this version (it needs ${gigabytes(adding)} more; ${gigabytes(CLOUD_LIMIT_BYTES - used)} is free). Delete projects you don't need to make room`
+      )
+
     for (const blob of added) {
       if (await findBlob(ctx, userId, blob.sha256)) {
         // Uploaded twice (two saves at once, or the same file at two paths).
@@ -349,11 +374,9 @@ export const commit = mutation({
       await addUsage(ctx, userId, blob.byteLength)
     }
 
-    // Every distinct file this version has must be stored by now.
     let bytes = 0
     for (const sha256 of new Set(files.map((file) => file.sha256))) {
-      const blob = await findBlob(ctx, userId, sha256)
-      if (!blob) return reject("A file wasn't uploaded; try again")
+      const blob = (await findBlob(ctx, userId, sha256))!
       await ctx.db.patch("cloudBlobs", blob._id, { refs: blob.refs + 1 })
       bytes += blob.byteLength
     }

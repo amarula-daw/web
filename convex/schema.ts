@@ -281,7 +281,8 @@ export default defineSchema({
     ),
   })
     .index("by_battleId_and_userId", ["battleId", "userId"])
-    .index("by_battleId_and_order", ["battleId", "order"]),
+    .index("by_battleId_and_order", ["battleId", "order"])
+    .index("by_storageId", ["storageId"]),
 
   battleVotes: defineTable({
     battleId: v.id("battles"),
@@ -334,7 +335,9 @@ export default defineSchema({
     byteLength: v.number(),
     /** How many versions use it; it's deleted at 0. */
     refs: v.number(),
-  }).index("by_userId_and_sha256", ["userId", "sha256"]),
+  })
+    .index("by_userId_and_sha256", ["userId", "sha256"])
+    .index("by_storageId", ["storageId"]),
 
   /** What each user's cloud files take up, against CLOUD_LIMIT_BYTES. */
   cloudUsage: defineTable({ userId: v.string(), bytes: v.number() }).index(

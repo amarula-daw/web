@@ -24,6 +24,7 @@ import type * as marketplace from "../marketplace.js";
 import type * as roadmap from "../roadmap.js";
 import type * as roadmapRules from "../roadmapRules.js";
 import type * as server from "../server.js";
+import type * as uploads from "../uploads.js";
 
 import type {
   ApiFromModules,
@@ -48,6 +49,7 @@ declare const fullApi: ApiFromModules<{
   roadmap: typeof roadmap;
   roadmapRules: typeof roadmapRules;
   server: typeof server;
+  uploads: typeof uploads;
 }>;
 
 /**

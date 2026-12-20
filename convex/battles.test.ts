@@ -151,6 +151,37 @@ describe("beat battles", () => {
         { error: null }
       )
 
+    // Someone else's beat can't be entered, or deleted by trying.
+    const bobs = await t.run(async (ctx) => {
+      const rows = await ctx.db.query("battleSubmissions").collect()
+      return rows.find((row) => row.userId === "bob")!.storageId!
+    })
+    await assert.rejects(
+      t.mutation(api.battles.submit, {
+        ...as("ann", code),
+        storageId: bobs,
+        fileName: "ann.mp3",
+        usedAwma: false,
+      }),
+      /upload is missing/
+    )
+    assert.ok(await t.run((ctx) => ctx.db.system.get("_storage", bobs)))
+    // Nor a marketplace download.
+    const kitFile = await t.run(
+      async (ctx) =>
+        (await ctx.db.query("products").first())!.artifacts[0].storageId
+    )
+    await assert.rejects(
+      t.mutation(api.battles.submit, {
+        ...as("ann", code),
+        storageId: kitFile,
+        fileName: "kit.wav",
+        usedAwma: false,
+      }),
+      /upload is missing/
+    )
+    assert.ok(await t.run((ctx) => ctx.db.system.get("_storage", kitFile)))
+
     battle = await view("ann", code)
     assert.equal(battle.status, "listening")
     assert.equal(battle.beats.length, 2)
