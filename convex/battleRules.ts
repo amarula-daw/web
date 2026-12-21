@@ -47,21 +47,39 @@ export function submissionType(
 export const MIN_SCORE = 1
 export const MAX_SCORE = 5
 
-export const CODE_LENGTH = 6
+/**
+ * Eight characters from 31 is about 850 billion codes, so with joining rate
+ * limited (rateLimits.ts) they can't be found by trying. The desktop app's
+ * code field takes up to eight characters.
+ */
+export const CODE_LENGTH = 8
+/** Codes from before they were eight characters, still accepted while those battles and sessions last. */
+const LEGACY_CODE_LENGTH = 6
 /** No 0/O, 1/I/L: codes are read aloud and typed. */
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+/** The largest multiple of the alphabet's size in a byte, so each character is equally likely. */
+const UNBIASED_BYTES = 256 - (256 % CODE_ALPHABET.length)
 
-export function makeCode(random: () => number) {
+const cryptoBytes = (count: number) =>
+  crypto.getRandomValues(new Uint8Array(count))
+
+/** A new invite code, from cryptographically secure random bytes. */
+export function makeCode(
+  randomBytes: (count: number) => Uint8Array = cryptoBytes
+) {
   let code = ""
-  for (let i = 0; i < CODE_LENGTH; i++)
-    code += CODE_ALPHABET[Math.floor(random() * CODE_ALPHABET.length)]
+  while (code.length < CODE_LENGTH)
+    for (const byte of randomBytes(CODE_LENGTH))
+      if (byte < UNBIASED_BYTES && code.length < CODE_LENGTH)
+        code += CODE_ALPHABET[byte % CODE_ALPHABET.length]
   return code
 }
 
 /** An invite code as typed (any case, spaces or dashes), or null if it can't be one. */
 export function normalizeCode(input: string) {
   const code = input.toUpperCase().replace(/[\s-]/g, "")
-  if (code.length !== CODE_LENGTH) return null
+  if (code.length !== CODE_LENGTH && code.length !== LEGACY_CODE_LENGTH)
+    return null
   for (const char of code) if (!CODE_ALPHABET.includes(char)) return null
   return code
 }

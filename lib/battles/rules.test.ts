@@ -23,19 +23,29 @@ function seeded(seed = 1) {
 }
 
 describe("invite codes", () => {
-  test("are six readable characters", () => {
-    const code = makeCode(seeded())
-    assert.match(code, /^[A-HJKMNP-Z2-9]{6}$/)
+  test("are eight readable characters", () => {
+    const code = makeCode()
+    assert.match(code, /^[A-HJKMNP-Z2-9]{8}$/)
+  })
+
+  test("skip bytes that would make some characters likelier", () => {
+    // 248 and up are past the last whole run of the 31-character alphabet.
+    const bytes = [255, 248, 0, 1, 2, 3, 4, 5, 6, 30]
+    const code = makeCode((count) => Uint8Array.from(bytes.splice(0, count)))
+    assert.equal(code, "ABCDEFG9")
   })
 
   test("are read back whatever the case, spaces or dashes", () => {
+    assert.equal(normalizeCode("abcd-efgh"), "ABCDEFGH")
+    assert.equal(normalizeCode(" ab cd 23 45 "), "ABCD2345")
+    // Six-character codes from before still work while their battles last.
     assert.equal(normalizeCode("abc-def"), "ABCDEF")
-    assert.equal(normalizeCode(" ab cd 23 "), "ABCD23")
   })
 
   test("with ambiguous characters or the wrong length aren't codes", () => {
-    assert.equal(normalizeCode("ABCDE0"), null)
+    assert.equal(normalizeCode("ABCDEFG0"), null)
     assert.equal(normalizeCode("ABCDEFG"), null)
+    assert.equal(normalizeCode("ABCDEFGHJ"), null)
     assert.equal(normalizeCode(""), null)
   })
 })

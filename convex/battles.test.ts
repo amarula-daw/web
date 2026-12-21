@@ -3,6 +3,8 @@ import { beforeEach, describe, it as test } from "node:test"
 
 import { convexTest } from "convex-test"
 
+import { withRateLimiter } from "../lib/testing/convex-components"
+
 import { api, internal } from "./_generated/api"
 import schema from "./schema"
 
@@ -17,8 +19,19 @@ const modules = {
   "./schema.ts": () => import("./schema"),
 }
 
-const newTest = () => convexTest(schema, modules)
+const newTest = () => withRateLimiter(convexTest(schema, modules))
 let t: ReturnType<typeof newTest>
+
+/** Joins, throwing the refusal like the route turns it into an error. */
+async function joinBattle(args: {
+  secret: string
+  userId: string
+  code: string
+  name: string
+}) {
+  const { error } = await t.mutation(api.battles.join, args)
+  if (error) throw new Error(error)
+}
 
 async function addKit(slug: string, sortOrder: number) {
   return t.run(async (ctx) => {
@@ -93,7 +106,7 @@ describe("beat battles", () => {
       t.mutation(api.battles.start, as("ann", code)),
       /at least 2 players/
     )
-    await t.mutation(api.battles.join, { ...as("bob", code), name: "Bob" })
+    await joinBattle({ ...as("bob", code), name: "Bob" })
     await assert.rejects(
       t.mutation(api.battles.start, as("bob", code)),
       /Only the host/
@@ -261,7 +274,7 @@ describe("beat battles", () => {
       minutes: 30,
       awma: true,
     })
-    await t.mutation(api.battles.join, { ...as("bob", code), name: "Bob" })
+    await joinBattle({ ...as("bob", code), name: "Bob" })
     await t.mutation(api.battles.start, as("ann", code))
     // No free kits listed: straight to making beats, without a kit.
     assert.equal((await view("ann", code)).status, "making")
@@ -308,7 +321,7 @@ describe("beat battles", () => {
       minutes: 20,
       awma: false,
     })
-    await t.mutation(api.battles.join, { ...as("bob", first), name: "Bob" })
+    await joinBattle({ ...as("bob", first), name: "Bob" })
     assert.equal(
       await t.query(api.battles.current, { secret, userId: "bob" }),
       first
@@ -333,7 +346,7 @@ describe("beat battles", () => {
     // The last player leaving closes the lobby.
     await t.mutation(api.battles.leaveBattle, as("bob", first))
     await assert.rejects(
-      t.mutation(api.battles.join, { ...as("cat", first), name: "Cat" }),
+      joinBattle({ ...as("cat", first), name: "Cat" }),
       /ended or doesn't exist/
     )
   })
@@ -347,18 +360,15 @@ describe("beat battles", () => {
       awma: false,
     })
     for (let i = 1; i < 8; i++)
-      await t.mutation(api.battles.join, {
+      await joinBattle({
         ...as(`p${i}`, code),
         name: `P${i}`,
       })
-    await assert.rejects(
-      t.mutation(api.battles.join, { ...as("p8", code), name: "P8" }),
-      /full/
-    )
+    await assert.rejects(joinBattle({ ...as("p8", code), name: "P8" }), /full/)
     await t.mutation(api.battles.start, as("p0", code))
     await t.mutation(api.battles.leaveBattle, as("p7", code))
     await assert.rejects(
-      t.mutation(api.battles.join, { ...as("p7", code), name: "P7" }),
+      joinBattle({ ...as("p7", code), name: "P7" }),
       /already started/
     )
   })

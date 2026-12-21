@@ -339,6 +339,24 @@ export default defineSchema({
     .index("by_userId_and_sha256", ["userId", "sha256"])
     .index("by_storageId", ["storageId"]),
 
+  /**
+   * Cloud uploads prepare handed out that aren't committed yet, one per file
+   * content: their sizes count against the user's space until they're
+   * committed or expire (when the upload can't be committed any more).
+   * Uploads that are never committed are deleted by uploads.sweep.
+   */
+  cloudPendingUploads: defineTable({
+    userId: v.string(),
+    sha256: v.string(),
+    byteLength: v.number(),
+    expiresAt: v.number(),
+  })
+    .index("by_userId_and_sha256", ["userId", "sha256"])
+    .index("by_expiry", ["expiresAt"]),
+
+  /** Where uploads.sweep has checked stored files up to (one row). */
+  storageSweep: defineTable({ checkedThrough: v.number() }),
+
   /** What each user's cloud files take up, against CLOUD_LIMIT_BYTES. */
   cloudUsage: defineTable({ userId: v.string(), bytes: v.number() }).index(
     "by_userId",

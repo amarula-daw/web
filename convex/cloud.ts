@@ -21,8 +21,9 @@ import {
   MAX_VERSIONS,
   projectFileOf,
 } from "./cloudRules"
+import { rateLimiter } from "./rateLimits"
 import { checkSecret, secretArg } from "./server"
-import { uploadClaims } from "./uploads"
+import { UPLOAD_CLAIM_MS, uploadClaims } from "./uploads"
 
 /*
  * Cloud projects, called by the website's /api/cloud routes for the desktop
@@ -32,9 +33,14 @@ import { uploadClaims } from "./uploads"
  * new version only uploads what changed. Saving a version:
  *
  * 1. prepare: which of its files aren't stored yet, each with an upload URL
+ *    (reserved in cloudPendingUploads, so they count against the user's
+ *    space while they upload)
  * 2. the app uploads those
  * 3. commit: the version, with the uploads' storage ids
  */
+
+/** Uploads waiting to be committed per user, at most: one save's worth. */
+const MAX_PENDING = MAX_FILES
 
 const fail = (message: string) => new ConvexError(message)
 
@@ -79,6 +85,39 @@ async function findBlob(ctx: QueryCtx, userId: string, sha256: string) {
       q.eq("userId", userId).eq("sha256", sha256)
     )
     .unique()
+}
+
+/** The user's upload reservations, deleting expired ones on the way. */
+async function pendingOf(ctx: MutationCtx, userId: string) {
+  const now = Date.now()
+  const rows = await ctx.db
+    .query("cloudPendingUploads")
+    .withIndex("by_userId_and_sha256", (q) => q.eq("userId", userId))
+    .take(MAX_PENDING * 2)
+  const live = []
+  for (const row of rows)
+    if (row.expiresAt > now) live.push(row)
+    else await ctx.db.delete("cloudPendingUploads", row._id)
+  return live
+}
+
+/**
+ * Ends the reservations for these contents: committed, or their uploads
+ * deleted. One read of the user's reservations, not one per file.
+ */
+async function releasePending(
+  ctx: MutationCtx,
+  userId: string,
+  sha256s: Iterable<string>
+) {
+  const ending = new Set(sha256s)
+  const rows = await ctx.db
+    .query("cloudPendingUploads")
+    .withIndex("by_userId_and_sha256", (q) => q.eq("userId", userId))
+    .take(MAX_PENDING * 2)
+  for (const row of rows)
+    if (ending.has(row.sha256))
+      await ctx.db.delete("cloudPendingUploads", row._id)
 }
 
 const projectView = (project: Project) => ({
@@ -210,7 +249,9 @@ export const getVersion = query({
 /**
  * Which of a version's files aren't stored yet, each with an upload URL
  * (POST the file's bytes; it answers with its storageId). Refuses when they
- * wouldn't fit in what's left of the user's space.
+ * wouldn't fit in what's left of the user's space, counting other uploads
+ * still waiting to be committed. Preparing the same contents again (a
+ * retried save) replaces their reservation rather than adding to it.
  */
 export const prepare = mutation({
   args: { ...userArgs, projectId: v.string(), files: v.array(fileArg) },
@@ -232,12 +273,42 @@ export const prepare = mutation({
         missing.set(file.sha256, file.byteLength)
     }
 
+    const pending = await pendingOf(ctx, userId)
+    const others = pending.filter((row) => !missing.has(row.sha256))
+    if (others.length + missing.size > MAX_PENDING)
+      throw fail(
+        "Too many uploads are still waiting to be saved; try again in a couple of hours"
+      )
     const adding = [...missing.values()].reduce((sum, bytes) => sum + bytes, 0)
-    const used = (await usageOf(ctx, userId))?.bytes ?? 0
+    const used =
+      ((await usageOf(ctx, userId))?.bytes ?? 0) +
+      others.reduce((sum, row) => sum + row.byteLength, 0)
     if (used + adding > CLOUD_LIMIT_BYTES)
       throw fail(
         `There isn't room in your cloud for this project (it needs ${gigabytes(adding)} more; ${gigabytes(CLOUD_LIMIT_BYTES - used)} is free). Delete projects you don't need to make room`
       )
+    if (missing.size > 0) {
+      const { ok } = await rateLimiter.limit(ctx, "cloudUploads", {
+        key: userId,
+        count: missing.size,
+      })
+      if (!ok)
+        throw fail(
+          "You've uploaded a lot to the cloud in the last hour; try again later"
+        )
+    }
+
+    const expiresAt = Date.now() + UPLOAD_CLAIM_MS
+    for (const row of pending)
+      if (missing.has(row.sha256))
+        await ctx.db.delete("cloudPendingUploads", row._id)
+    for (const [sha256, byteLength] of missing)
+      await ctx.db.insert("cloudPendingUploads", {
+        userId,
+        sha256,
+        byteLength,
+        expiresAt,
+      })
 
     return Promise.all(
       [...missing.keys()].map(async (sha256) => ({
@@ -291,6 +362,11 @@ export const commit = mutation({
     const reject = async (error: string) => {
       for (const id of uploads.values())
         if (await unclaimedUpload(id)) await ctx.storage.delete(id)
+      await releasePending(
+        ctx,
+        userId,
+        files.filter((file) => file.storageId).map((file) => file.sha256)
+      )
       return { error }
     }
 
@@ -373,6 +449,11 @@ export const commit = mutation({
       await ctx.db.insert("cloudBlobs", { userId, refs: 0, ...blob })
       await addUsage(ctx, userId, blob.byteLength)
     }
+    await releasePending(
+      ctx,
+      userId,
+      files.map((file) => file.sha256)
+    )
 
     let bytes = 0
     for (const sha256 of new Set(files.map((file) => file.sha256))) {

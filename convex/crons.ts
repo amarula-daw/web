@@ -3,7 +3,10 @@ import { cronJobs } from "convex/server"
 import { internal } from "./_generated/api"
 import { internalMutation } from "./_generated/server"
 
-/** Deletes expired usage, running requests, cached entitlements and analytics. */
+/**
+ * Deletes expired usage, running requests, cached entitlements, analytics
+ * and cloud upload reservations.
+ */
 export const cleanUp = internalMutation({
   args: {},
   handler: async (ctx) => {
@@ -13,6 +16,7 @@ export const cleanUp = internalMutation({
       "running",
       "entitlements",
       "analyticsDays",
+      "cloudPendingUploads",
     ] as const) {
       const expired = await ctx.db
         .query(table)
@@ -34,5 +38,10 @@ crons.interval(
   "end live sessions whose owners left",
   { minutes: 10 },
   internal.liveSessions.endStale
+)
+crons.hourly(
+  "delete uploads that were never committed",
+  { minuteUTC: 30 },
+  internal.uploads.sweep
 )
 export default crons

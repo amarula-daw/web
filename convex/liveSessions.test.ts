@@ -3,6 +3,8 @@ import { beforeEach, describe, it as test } from "node:test"
 
 import { convexTest } from "convex-test"
 
+import { withRateLimiter } from "../lib/testing/convex-components"
+
 import { api, internal } from "./_generated/api"
 import { MAX_GUESTS, OWNER_TIMEOUT_MS } from "./liveSessionRules"
 import schema from "./schema"
@@ -18,13 +20,21 @@ const modules = {
   "./schema.ts": () => import("./schema"),
 }
 
-const newTest = () => convexTest(schema, modules)
+const newTest = () => withRateLimiter(convexTest(schema, modules))
 let t: ReturnType<typeof newTest>
 
 const host = (userId: string) =>
   t.mutation(api.liveSessions.host, { secret, userId, name: userId })
-const join = (userId: string, code: string) =>
-  t.mutation(api.liveSessions.join, { secret, userId, code, name: userId })
+/** Joins, throwing the refusal like the route turns it into an error. */
+const join = async (userId: string, code: string) => {
+  const { error } = await t.mutation(api.liveSessions.join, {
+    secret,
+    userId,
+    code,
+    name: userId,
+  })
+  if (error) throw new Error(error)
+}
 const poll = async (userId: string, code: string) => {
   const view = await t.mutation(api.liveSessions.poll, {
     secret,
@@ -110,6 +120,14 @@ describe("live sessions", () => {
     )
     assert.equal(view.left, true)
     await assert.rejects(join("ana", code), /removed you/)
+  })
+
+  test("joining is rate limited, so codes can't be found by trying them", async () => {
+    const code = await host("owner")
+    for (let i = 0; i < 10; i++)
+      await assert.rejects(join("guesser", `ZZZZZZZ${i + 2}`), /doesn't exist/)
+    await assert.rejects(join("guesser", code), /Too many tries/)
+    await join("ana", code) // others aren't held up
   })
 
   test("sessions are full at the guest limit", async () => {

@@ -17,6 +17,7 @@ import {
   OWNER_TIMEOUT_MS,
   ownerTimedOut,
 } from "./liveSessionRules"
+import { rateLimiter, TOO_MANY_JOINS } from "./rateLimits"
 import { checkSecret, secretArg } from "./server"
 
 /*
@@ -147,11 +148,11 @@ export const host = mutation({
     checkSecret(secret)
     await leaveCurrent(ctx, userId)
 
-    let code = makeCode(Math.random)
+    let code = makeCode()
     for (let tries = 0; tries < 10; tries++) {
       const taken = await findSession(ctx, code)
       if (!taken || taken.status !== "open") break
-      code = makeCode(Math.random)
+      code = makeCode()
     }
     const now = Date.now()
     const sessionId = await ctx.db.insert("liveSessions", {
@@ -175,22 +176,33 @@ export const host = mutation({
   },
 })
 
+/**
+ * Joins a session by its invite code. Each try counts against the user's
+ * inviteJoins limit, so refusals are returned (not thrown, which would undo
+ * the count).
+ */
 export const join = mutation({
   args: { ...userArgs, code: v.string(), name: v.string() },
-  handler: async (ctx, { secret, userId, code, name }) => {
+  handler: async (
+    ctx,
+    { secret, userId, code, name }
+  ): Promise<{ error: string | null }> => {
     checkSecret(secret)
+    const { ok } = await rateLimiter.limit(ctx, "inviteJoins", { key: userId })
+    if (!ok) throw fail(TOO_MANY_JOINS)
     const session = await findSession(ctx, code)
     if (!session || session.status !== "open")
-      throw fail("That session has ended or doesn't exist")
+      return { error: "That session has ended or doesn't exist" }
     const existing = await findMember(ctx, session._id, userId)
-    if (existing?.removed) throw fail("The session's owner removed you from it")
-    if (existing?.isOwner) throw fail("You're hosting this session")
-    if (existing && isActive(existing)) return
+    if (existing?.removed)
+      return { error: "The session's owner removed you from it" }
+    if (existing?.isOwner) return { error: "You're hosting this session" }
+    if (existing && isActive(existing)) return { error: null }
 
     const guests = (await membersOf(ctx, session._id)).filter(
       (member) => !member.isOwner && isActive(member)
     )
-    if (guests.length >= MAX_GUESTS) throw fail("That session is full")
+    if (guests.length >= MAX_GUESTS) return { error: "That session is full" }
     await leaveCurrent(ctx, userId)
 
     const now = Date.now()
@@ -210,6 +222,7 @@ export const join = mutation({
         isOwner: false,
         removed: false,
       })
+    return { error: null }
   },
 })
 

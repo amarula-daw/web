@@ -30,6 +30,7 @@ import {
   trackLabel,
 } from "./battleRules"
 import { battleStatus } from "./schema"
+import { rateLimiter, TOO_MANY_JOINS } from "./rateLimits"
 import { checkSecret, secretArg } from "./server"
 import { uploadClaims } from "./uploads"
 
@@ -357,11 +358,11 @@ export const create = mutation({
       throw fail(`A battle lasts ${battleLengths.join(", ")} minutes`)
     await leaveCurrent(ctx, userId)
 
-    let code = makeCode(Math.random)
+    let code = makeCode()
     for (let tries = 0; tries < 10; tries++) {
       const taken = await findBattle(ctx, code)
       if (!taken || taken.status === "closed") break
-      code = makeCode(Math.random)
+      code = makeCode()
     }
     const now = Date.now()
     const battleId = await ctx.db.insert("battles", {
@@ -387,18 +388,29 @@ export const create = mutation({
   },
 })
 
+/**
+ * Joins a lobby by its invite code. Each try counts against the user's
+ * inviteJoins limit, so refusals are returned (not thrown, which would undo
+ * the count).
+ */
 export const join = mutation({
   args: { ...playerArgs, code: v.string(), name: v.string() },
-  handler: async (ctx, { secret, userId, code, name }) => {
+  handler: async (
+    ctx,
+    { secret, userId, code, name }
+  ): Promise<{ error: string | null }> => {
     checkSecret(secret)
+    const { ok } = await rateLimiter.limit(ctx, "inviteJoins", { key: userId })
+    if (!ok) throw fail(TOO_MANY_JOINS)
     const battle = await findBattle(ctx, code)
     if (!battle || battle.status === "closed")
-      throw fail("That battle has ended or doesn't exist")
+      return { error: "That battle has ended or doesn't exist" }
     const existing = await findPlayer(ctx, battle._id, userId)
-    if (existing && isActive(existing)) return
-    if (battle.status !== "lobby") throw fail("That battle has already started")
+    if (existing && isActive(existing)) return { error: null }
+    if (battle.status !== "lobby")
+      return { error: "That battle has already started" }
     const players = await playersOf(ctx, battle._id)
-    if (players.length >= MAX_PLAYERS) throw fail("That battle is full")
+    if (players.length >= MAX_PLAYERS) return { error: "That battle is full" }
     await leaveCurrent(ctx, userId)
     await ctx.db.insert("battlePlayers", {
       battleId: battle._id,
@@ -407,6 +419,7 @@ export const join = mutation({
       joinedAt: Date.now(),
       leftAt: null,
     })
+    return { error: null }
   },
 })
 
@@ -495,6 +508,8 @@ export const generateUploadUrl = mutation({
     checkSecret(secret)
     const { battle } = await requirePlayer(ctx, code, userId)
     requireSubmitWindow(battle)
+    const { ok } = await rateLimiter.limit(ctx, "beatUploads", { key: userId })
+    if (!ok) throw fail("Too many uploads; wait a few minutes and try again")
     return ctx.storage.generateUploadUrl()
   },
 })

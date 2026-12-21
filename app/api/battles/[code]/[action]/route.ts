@@ -43,13 +43,15 @@ export async function POST(
 
   return asPlayer(async (userId) => {
     switch (action) {
-      case "join":
-        await convexMutation(api.battles.join, {
+      case "join": {
+        const joined = await convexMutation(api.battles.join, {
           userId,
           code,
           name: await displayName(userId),
         })
+        if (joined.error) return error(400, joined.error)
         break
+      }
       case "leave":
         await convexMutation(api.battles.leaveBattle, { userId, code })
         break

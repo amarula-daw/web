@@ -33,13 +33,15 @@ export async function POST(
 
   return asMember(async (userId) => {
     switch (action) {
-      case "join":
-        await convexMutation(api.liveSessions.join, {
+      case "join": {
+        const joined = await convexMutation(api.liveSessions.join, {
           userId,
           code,
           name: await displayName(userId),
         })
+        if (joined.error) return error(400, joined.error)
         return sessionResponse(userId, code)
+      }
       case "leave":
         await convexMutation(api.liveSessions.leaveSession, { userId, code })
         break

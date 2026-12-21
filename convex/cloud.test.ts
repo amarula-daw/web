@@ -1,12 +1,17 @@
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
-import { beforeEach, describe, it as test } from "node:test"
+import { afterEach, beforeEach, describe, it as test } from "node:test"
+
+import { setSystemTime } from "bun:test"
 
 import { convexTest } from "convex-test"
 
-import { api } from "./_generated/api"
-import { CLOUD_LIMIT_BYTES, MAX_VERSIONS } from "./cloudRules"
+import { withRateLimiter } from "../lib/testing/convex-components"
+
+import { api, internal } from "./_generated/api"
+import { CLOUD_LIMIT_BYTES, MAX_FILE_BYTES, MAX_VERSIONS } from "./cloudRules"
 import schema from "./schema"
+import { ORPHAN_AFTER_MS } from "./uploads"
 
 const secret = "test-secret"
 process.env.CONVEX_SERVER_SECRET = secret
@@ -17,9 +22,10 @@ const modules = {
   "./_generated/server.js": () => import("./_generated/server.js"),
   "./cloud.ts": () => import("./cloud"),
   "./schema.ts": () => import("./schema"),
+  "./uploads.ts": () => import("./uploads"),
 }
 
-const newTest = () => convexTest(schema, modules)
+const newTest = () => withRateLimiter(convexTest(schema, modules))
 let t: ReturnType<typeof newTest>
 const userId = "user_1"
 const as = { secret, userId }
@@ -70,9 +76,17 @@ const blobCount = () =>
 const storedCount = () =>
   t.run(async (ctx) => (await ctx.db.system.query("_storage").collect()).length)
 
+const pendingCount = () =>
+  t.run(
+    async (ctx) => (await ctx.db.query("cloudPendingUploads").collect()).length
+  )
+
 describe("cloud projects", () => {
   beforeEach(() => {
     t = newTest()
+  })
+  afterEach(() => {
+    setSystemTime()
   })
 
   test("only the website's server can call them", async () => {
@@ -310,5 +324,82 @@ describe("cloud projects", () => {
     assert.equal(await blobCount(), 0)
     assert.equal(await storedCount(), 0)
     assert.equal((await t.query(api.cloud.list, as)).usage.bytes, 0)
+  })
+
+  test("uploads waiting to be committed count against the space", async () => {
+    const { id } = await t.mutation(api.cloud.create, { ...as, name: "Song" })
+    const huge = Array.from(
+      { length: CLOUD_LIMIT_BYTES / MAX_FILE_BYTES },
+      (_, i) => ({ sha256: sha256(`take ${i}`), byteLength: MAX_FILE_BYTES })
+    )
+    await t.mutation(api.cloud.prepare, { ...as, projectId: id, files: huge })
+    await assert.rejects(
+      t.mutation(api.cloud.prepare, {
+        ...as,
+        projectId: id,
+        files: [{ sha256: sha256("v1"), byteLength: 2 }],
+      }),
+      /There isn't room/
+    )
+    // A retried save replaces its own reservations rather than adding to them.
+    await t.mutation(api.cloud.prepare, { ...as, projectId: id, files: huge })
+    assert.equal(await pendingCount(), huge.length)
+
+    // Once they can't be committed any more, they stop counting.
+    await t.run(async (ctx) => {
+      for (const row of await ctx.db.query("cloudPendingUploads").collect())
+        await ctx.db.patch(row._id, { expiresAt: Date.now() - 1 })
+    })
+    const saved = await save(id, { "Song.amarula": "v1" })
+    assert.equal(saved.error, null)
+    assert.equal(await pendingCount(), 0) // expired ones cleared, the saved one released
+  })
+
+  test("a refused version releases its reservations", async () => {
+    const { id } = await t.mutation(api.cloud.create, { ...as, name: "Song" })
+    await t.mutation(api.cloud.prepare, {
+      ...as,
+      projectId: id,
+      files: [{ sha256: sha256("v1"), byteLength: 2 }],
+    })
+    const storageId = await upload("not v1")
+    const result = await t.mutation(api.cloud.commit, {
+      ...as,
+      projectId: id,
+      deviceName: "Ada's Mac",
+      baseVersion: null,
+      files: [
+        {
+          path: "Song.amarula",
+          sha256: sha256("v1"),
+          byteLength: 6,
+          storageId,
+        },
+      ],
+    })
+    assert.match(result.error ?? "", /changed while it was uploading/)
+    assert.equal(await pendingCount(), 0)
+  })
+
+  test("uploads never committed are deleted; stored files are kept", async () => {
+    const { id } = await t.mutation(api.cloud.create, { ...as, name: "Song" })
+    await save(id, { "Song.amarula": "v1" })
+    await upload("abandoned")
+    assert.equal(await storedCount(), 2)
+
+    // Too recent: it could still be committed.
+    await t.mutation(internal.uploads.sweep, {})
+    assert.equal(await storedCount(), 2)
+
+    setSystemTime(new Date(Date.now() + ORPHAN_AFTER_MS + 60_000))
+    await t.mutation(internal.uploads.sweep, {})
+    assert.equal(await storedCount(), 1)
+    assert.equal(await blobCount(), 1)
+    const version = await t.query(api.cloud.getVersion, {
+      ...as,
+      projectId: id,
+      version: 1,
+    })
+    assert.ok(version.files[0].url)
   })
 })

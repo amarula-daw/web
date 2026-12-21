@@ -1,9 +1,9 @@
 import assert from "node:assert/strict"
-import { readdirSync } from "node:fs"
-import { dirname, join } from "node:path"
 import { beforeEach, describe, it as test } from "node:test"
 
 import { convexTest } from "convex-test"
+
+import { withRateLimiter } from "../lib/testing/convex-components"
 
 import { api, internal } from "./_generated/api"
 import type { Id } from "./_generated/dataModel"
@@ -27,37 +27,7 @@ const modules = {
   "./schema.ts": () => import("./schema"),
 }
 
-/** A component's schema and module map, from its package's source. */
-async function component(packageDir: string) {
-  const dir = join(packageDir, "src")
-  const files = readdirSync(join(dir, "component"), { recursive: true })
-    .map((file) => `component/${file}`)
-    .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"))
-  const { default: schema } = await import(join(dir, "component/schema.ts"))
-  const modules = Object.fromEntries(
-    files.map((file) => [`./${file}`, () => import(join(dir, file))])
-  )
-  return [schema, modules] as const
-}
-
-// The rate limiter (and the batch worker it uses), as convex.config.ts mounts it.
-const limiterDir = dirname(
-  require.resolve("@convex-dev/rate-limiter/package.json")
-)
-const workerDir = dirname(
-  require.resolve("@convex-dev/batch-worker/package.json", {
-    paths: [limiterDir],
-  })
-)
-const limiter = await component(limiterDir)
-const worker = await component(workerDir)
-
-function newTest() {
-  const t = convexTest(schema, modules)
-  t.registerComponent("rateLimiter", ...limiter)
-  t.registerComponent("rateLimiter/batchWorker", ...worker)
-  return t
-}
+const newTest = () => withRateLimiter(convexTest(schema, modules))
 
 let t: ReturnType<typeof newTest>
 

@@ -4,9 +4,9 @@ Players pick a free marketplace kit, make a beat against the clock in their own 
 
 ## Flow
 
-1. **Lobby.** A player opens a battle (20, 30 or 60 minutes; Awma allowed or not) and gets a six-character invite code. Up to 8 players join with it. A player is in one battle at a time: opening or joining another leaves the last. If the host leaves, the next player to have joined hosts. Lobbies that never start close after two hours.
+1. **Lobby.** A player opens a battle (20, 30 or 60 minutes; Awma allowed or not) and gets an eight-character invite code (cryptographically random; six-character codes from before still work). Up to 8 players join with it, and each account can try 10 codes a minute, so codes can't be found by guessing. A player is in one battle at a time: opening or joining another leaves the last. If the host leaves, the next player to have joined hosts. Lobbies that never start close after two hours.
 2. **Kit vote** (30 s). The host starts with at least 2 players. Three free drum or sound kits are offered; the most votes wins (ties at random). With no free kits listed, the battle skips to making.
-3. **Making.** Players upload their beat (MP3 or WAV, up to 100 MB) by `submitBy`; uploads still count for a minute after (`phaseEndsAt`). Submitting again replaces the beat. Each submission says whether Awma helped; battles without Awma refuse ones that say it did.
+3. **Making.** Players upload their beat (MP3 or WAV, up to 100 MB) by `submitBy`; uploads still count for a minute after (`phaseEndsAt`). Submitting again replaces the beat. A player gets 30 upload URLs an hour; uploads never submitted are deleted after six hours. Each submission says whether Awma helped; battles without Awma refuse ones that say it did.
 4. **Listening.** Beats are shuffled and labeled "Track A", "Track B"… Players rate the others' beats 1 to 5, for 90 s per beat, at least 5 minutes.
 5. **Results.** Beats ranked by average score (ties share a rank), names revealed. Each beat earns a point per beat ranked below it, added to the player's leaderboard row with their battles and wins. The audio is deleted a day later (or once everyone leaves before the results), so `url` is null after that.
 
