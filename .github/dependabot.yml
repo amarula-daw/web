@@ -5,12 +5,10 @@ updates:
     schedule:
       interval: weekly
     ignore:
-      # Node's types follow the Node version Vercel runs (24).
+      # Node's types follow engines.node in package.json (the LTS Vercel runs, 26).
+      # Raise this, engines.node and the types together at the next LTS (28, Oct 2027).
       - dependency-name: "@types/node"
-        update-types: ["version-update:semver-major"]
-      # motion 15 gives this site nothing yet; upgrade it on purpose.
-      - dependency-name: motion
-        update-types: ["version-update:semver-major"]
+        versions: [">=27"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
