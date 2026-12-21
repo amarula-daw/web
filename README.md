@@ -57,6 +57,8 @@ Suggestion ids are in the Convex dashboard's `roadmapSuggestions` table.
 
 ## Development
 
+Needs Bun 1.5 (`bun upgrade`), the version in `package.json`'s `packageManager`; Vercel installs with the same one (`vercel.json`).
+
 ```sh
 bun install
 bun run dev
@@ -119,6 +121,9 @@ bun run lint
 bun run typecheck
 bun run build
 ```
+
+- **Lint** is `bun lint`, which reads `eslint.config.mjs`: React Hooks, typescript-eslint and jsx-a11y rules run natively, and `eslint-config-next`'s Next.js rules run in JavaScript, so `eslint` and `eslint-config-next` stay installed.
+- **Typecheck** is TypeScript 7 (`@typescript/native`, the `tsc` command), for the site and for `convex/` as `convex deploy` checks it. `typescript` is the TypeScript 6 compiler API (`tsc6`), which typescript-eslint still needs. `next build` and `convex deploy` both run the TypeScript 7 `tsc`.
 
 ## Component credits
 
