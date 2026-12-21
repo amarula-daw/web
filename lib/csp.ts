@@ -9,7 +9,8 @@
  * 'unsafe-inline' scripts stay: the App Router's inline scripts need it
  * without per-request nonces, and nonces would make every page render
  * dynamically. Styles need it for Clerk's components. Stripe Checkout (the
- * license and Awma packs) is a full-page redirect, which CSP doesn't limit.
+ * license and Awma packs) is a form POST to /api/checkout that redirects to
+ * checkout.stripe.com, so form-action allows it.
  */
 
 type Directives = Record<string, string[]>
@@ -48,6 +49,8 @@ export function contentSecurityPolicy({
       "'unsafe-inline'",
       // React's dev build and Next's dev server evaluate code.
       ...(development ? ["'unsafe-eval'"] : []),
+      // @vercel/analytics and speed-insights load debug scripts in development.
+      ...(development ? ["https://va.vercel-scripts.com"] : []),
       ...clerkHosts,
       "https://challenges.cloudflare.com",
       protect,
@@ -84,7 +87,8 @@ export function contentSecurityPolicy({
     "worker-src": ["'self'", "blob:"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
-    "form-action": ["'self'"],
+    // Form posts that redirect count too: /api/checkout answers with Stripe Checkout.
+    "form-action": ["'self'", "https://checkout.stripe.com"],
     // No framing by other sites; the landing page frames its own /demo.
     "frame-ancestors": ["'self'"],
   }

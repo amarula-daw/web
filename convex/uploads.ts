@@ -25,8 +25,8 @@ const SWEEP_BATCH = 100
 
 /**
  * Finds whether a stored file is used by a cloud file, beat or marketplace
- * listing. Reads the listings once per call of the function it returns, and
- * only if needed.
+ * listing (the first MAX_PRODUCTS of them). Reads the listings once per call
+ * of the function it returns, and only if needed.
  */
 function storageUses(ctx: QueryCtx) {
   let productFiles: Promise<Set<string>> | null = null
@@ -77,6 +77,14 @@ export function uploadClaims(ctx: QueryCtx) {
 export const sweep = internalMutation({
   args: {},
   handler: async (ctx) => {
+    // It can only tell a listing's files when it sees every listing.
+    const products = await ctx.db.query("products").take(MAX_PRODUCTS + 1)
+    if (products.length > MAX_PRODUCTS) {
+      console.error(
+        `uploads.sweep is paused: more than ${MAX_PRODUCTS} marketplace listings`
+      )
+      return
+    }
     const state = await ctx.db.query("storageSweep").first()
     const from = state?.checkedThrough ?? 0
     const before = Date.now() - ORPHAN_AFTER_MS

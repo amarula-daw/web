@@ -125,7 +125,10 @@ describe("live sessions", () => {
   test("joining is rate limited, so codes can't be found by trying them", async () => {
     const code = await host("owner")
     for (let i = 0; i < 10; i++)
-      await assert.rejects(join("guesser", `ZZZZZZZ${i + 2}`), /doesn't exist/)
+      await assert.rejects(
+        join("guesser", `ZZZZZZZ${"ABCDEFGHJK"[i]}`),
+        /doesn't exist/
+      )
     await assert.rejects(join("guesser", code), /Too many tries/)
     await join("ana", code) // others aren't held up
   })

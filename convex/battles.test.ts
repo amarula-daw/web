@@ -373,6 +373,27 @@ describe("beat battles", () => {
     )
   })
 
+  test("outsiders can't tell a real code from a wrong one", async () => {
+    const code = await t.mutation(api.battles.create, {
+      secret,
+      userId: "ann",
+      name: "Ann",
+      minutes: 20,
+      awma: false,
+    })
+    const refusal = async (tryCode: string) => {
+      try {
+        await t.mutation(api.battles.start, as("eve", tryCode))
+      } catch (error) {
+        return String(error).match(
+          /You're not in that battle, or it has ended/
+        )?.[0]
+      }
+    }
+    assert.ok(await refusal(code))
+    assert.equal(await refusal(code), await refusal("ZZZZZZZZ"))
+  })
+
   test("calls without the server secret are refused", async () => {
     await assert.rejects(
       t.mutation(api.battles.create, {

@@ -66,12 +66,19 @@ async function findMember(
 }
 
 /** The open session by code, with the caller in it. */
+/**
+ * The session and the caller's place in it. Not being in it gets the same
+ * error as no such session, so codes can't be found by trying them here
+ * (joining is rate limited instead).
+ */
 async function requireMember(ctx: QueryCtx, code: string, userId: string) {
   const session = await findSession(ctx, code)
-  if (!session || session.status !== "open")
-    throw fail("That session has ended or doesn't exist")
-  const member = await findMember(ctx, session._id, userId)
-  if (!member || !isActive(member)) throw fail("You're not in this session")
+  const member =
+    session && session.status === "open"
+      ? await findMember(ctx, session._id, userId)
+      : null
+  if (!session || !member || !isActive(member))
+    throw fail("You're not in that session, or it has ended")
   return { session, member }
 }
 

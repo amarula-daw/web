@@ -79,12 +79,19 @@ async function findPlayer(
 }
 
 /** The battle by code, with the caller as an active player in it. */
+/**
+ * The battle and the caller's place in it. Not being in it gets the same
+ * error as no such battle, so codes can't be found by trying them here
+ * (joining is rate limited instead).
+ */
 async function requirePlayer(ctx: QueryCtx, code: string, userId: string) {
   const battle = await findBattle(ctx, code)
-  if (!battle || battle.status === "closed")
-    throw fail("That battle has ended or doesn't exist")
-  const player = await findPlayer(ctx, battle._id, userId)
-  if (!player || !isActive(player)) throw fail("You're not in this battle")
+  const player =
+    battle && battle.status !== "closed"
+      ? await findPlayer(ctx, battle._id, userId)
+      : null
+  if (!battle || !player || !isActive(player))
+    throw fail("You're not in that battle, or it has ended")
   return { battle, player }
 }
 

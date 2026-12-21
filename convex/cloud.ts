@@ -39,8 +39,8 @@ import { UPLOAD_CLAIM_MS, uploadClaims } from "./uploads"
  * 3. commit: the version, with the uploads' storage ids
  */
 
-/** Uploads waiting to be committed per user, at most: one save's worth. */
-const MAX_PENDING = MAX_FILES
+/** Uploads waiting to be committed per user, at most: two saves' worth. */
+const MAX_PENDING = 2 * MAX_FILES
 
 const fail = (message: string) => new ConvexError(message)
 

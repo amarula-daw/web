@@ -39,9 +39,9 @@ crons.interval(
   { minutes: 10 },
   internal.liveSessions.endStale
 )
-crons.hourly(
+crons.cron(
   "delete uploads that were never committed",
-  { minuteUTC: 30 },
+  "30 * * * *",
   internal.uploads.sweep
 )
 export default crons

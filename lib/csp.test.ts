@@ -52,6 +52,14 @@ describe("content security policy", () => {
     assert.ok(directive(development, "script-src").includes("'unsafe-eval'"))
   })
 
+  test("the checkout form can redirect to Stripe Checkout", () => {
+    const policy = contentSecurityPolicy({ clerkPublishableKey: undefined })
+    assert.deepEqual(directive(policy, "form-action"), [
+      "'self'",
+      "https://checkout.stripe.com",
+    ])
+  })
+
   test("no plugins, other sites framing it, or other base URLs", () => {
     const policy = contentSecurityPolicy({ clerkPublishableKey: undefined })
     assert.deepEqual(directive(policy, "object-src"), ["'none'"])
