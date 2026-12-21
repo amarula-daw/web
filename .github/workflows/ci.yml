@@ -1,9 +1,11 @@
 name: CI
 
+# Every push to a branch here (dev, main, feature and Dependabot branches,
+# so their pull requests are checked too), and pull requests from forks.
 on:
-  pull_request:
   push:
-    branches: [dev, main]
+    branches: ["**"]
+  pull_request:
 
 permissions:
   contents: read
@@ -14,6 +16,8 @@ concurrency:
 
 jobs:
   check:
+    # A pull request from a branch here was already checked by its push.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

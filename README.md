@@ -122,7 +122,7 @@ bun run typecheck
 bun run build
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same on pull requests and pushes to `dev` and `main`; Dependabot proposes Bun and GitHub Actions updates weekly.
+CI (`.github/workflows/ci.yml`) runs the same on every push (so on `dev`, `main` and every pull request's branch) and on pull requests from forks; Dependabot proposes Bun and GitHub Actions updates weekly.
 
 - **Lint** is `bun lint`, which reads `eslint.config.mjs`: React Hooks, typescript-eslint and jsx-a11y rules run natively, and `eslint-config-next`'s Next.js rules run in JavaScript, so `eslint` and `eslint-config-next` stay installed.
 - **Typecheck** is TypeScript 7 (`@typescript/native`, the `tsc` command), for the site and for `convex/` as `convex deploy` checks it. `typescript` is the TypeScript 6 compiler API (`tsc6`), which typescript-eslint still needs. `next build` and `convex deploy` both run the TypeScript 7 `tsc`.
